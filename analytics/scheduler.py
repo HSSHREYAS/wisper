@@ -71,10 +71,32 @@ def _run_open_meteo_job() -> None:
         logger.error("=== [Scheduler] Open-Meteo Risk Sync FAILED: %s ===", exc, exc_info=True)
 
 
+def _has_gee_credentials() -> bool:
+    if os.getenv("GEE_SERVICE_ACCOUNT_JSON", "").strip():
+        return True
+    gac = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
+    if gac and os.path.exists(gac):
+        return True
+    if os.path.exists("gee-credentials.json"):
+        return True
+    ee_creds = os.path.expanduser("~/.config/earthengine/credentials")
+    return os.path.exists(ee_creds)
+
+
 def _run_gee_job() -> None:
     """Run Google Earth Engine SST & Chlorophyll extraction + PFZ scoring job."""
     job_id = "gee_sync"
     start_time = datetime.now(timezone.utc)
+    if not _has_gee_credentials():
+        _job_history[job_id] = {
+            "status": "skipped_no_credentials",
+            "last_started_at": start_time.isoformat(),
+            "last_completed_at": datetime.now(timezone.utc).isoformat(),
+            "last_error": None,
+        }
+        logger.info("=== [Scheduler] Google Earth Engine credentials not set — using key-free Open-Meteo fallback ===")
+        return
+
     _job_history[job_id] = {
         "status": "running",
         "last_started_at": start_time.isoformat(),
