@@ -19,4 +19,4 @@ COPY run_api.py init_cloud_db.py ./
 
 EXPOSE 3000
 
-CMD ["uvicorn", "analytics.api.main:app", "--host", "0.0.0.0", "--port", "3000"]
+CMD ["sh", "-c", "uvicorn analytics.api.main:app --host 0.0.0.0 --port ${PORT:-3000}"]
