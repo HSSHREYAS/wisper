@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-matsya}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-matsya}
+      POSTGRES_DB: ${POSTGRES_DB:-matsyamitra}
+    volumes:
+      - matsyamitra_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U matsya -d matsyamitra"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-matsya}:${POSTGRES_PASSWORD:-matsya}@db:5432/${POSTGRES_DB:-matsyamitra}
+      ENABLE_BACKGROUND_SCHEDULER: "true"
+      GNANI_API_KEY: ${GNANI_API_KEY:-}
+      MATSYAMITRA_GEE_PROJECT: ${MATSYAMITRA_GEE_PROJECT:-matsyamitra-492811}
+
+volumes:
+  matsyamitra_pgdata:

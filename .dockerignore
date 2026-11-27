@@ -1,0 +1,14 @@
+.git
+.env
+*.env
+gee-credentials.json
+node_modules
+android
+ios
+__pycache__
+*.pyc
+*.apk
+*.db
+.pytest_cache
+.vscode
+docs

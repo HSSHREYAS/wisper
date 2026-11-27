@@ -307,7 +307,7 @@ def load_database_config_from_env() -> DatabaseConfig:
         os.getenv("MATSYAMITRA_DATABASE_URL")
         or os.getenv("MATSYAMITRA_DATABASE_URI")
         or os.getenv("DATABASE_URL")
-        or ""
+        or "sqlite:///./matsyamitra_local.db"
     )
     return DatabaseConfig(
         database_url=raw_url,
