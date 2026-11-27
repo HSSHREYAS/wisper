@@ -1,536 +1,1645 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MatsyaMitra · ಮತ್ಸ್ಯಮಿತ್ರ | Coastal Decision Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MatsyaMitra · ಮತ್ಸ್ಯಮಿತ್ರ</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" />
   <style>
     :root {
-      --navy: #0B2545;
-      --navy-light: #13315C;
-      --teal: #0F766E;
-      --teal-soft: #CCFBF1;
-      --bg: #F1F5F9;
+      --bg: #F4F7FB;
       --card: #FFFFFF;
-      --border: #E2E8F0;
-      --text: #0F172A;
-      --muted: #64748B;
-      --safe: #16A34A;
+      --subtle: #F8FAFC;
+      --primary: #0FA688;
+      --primary-dark: #0C826A;
+      --primary-soft: #E8F5F2;
+      --ocean: #0284C7;
+      --ocean-soft: #E0F2FE;
+      --navy: #0A2540;
+      --text-sec: #475569;
+      --muted: #94A3B8;
+      --danger: #E53935;
+      --danger-bg: #FEE2E2;
+      --caution: #F59E0B;
+      --caution-bg: #FEF3C7;
       --safe-bg: #DCFCE7;
-      --mod: #D97706;
-      --mod-bg: #FEF3C7;
-      --high: #DC2626;
-      --high-bg: #FEE2E2;
+      --safe-text: #059669;
+      --border: #E2E8F0;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Kannada", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
-      color: #fff;
-      padding: 16px 24px;
+      background: #E2E8F0;
+      color: var(--navy);
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 2px 10px rgba(11,37,69,0.2);
+      justify-content: center;
+      min-height: 100vh;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: rgba(255,255,255,0.14);
-      display: grid; place-items: center; font-size: 22px;
+    .phone-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 48px rgba(10, 37, 64, 0.18);
+      overflow-x: hidden;
     }
-    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.2px; }
-    .brand p { font-size: 0.82rem; color: #CBD5E1; }
-    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .pill {
-      font-size: 0.75rem; padding: 5px 10px; border-radius: 999px;
-      background: rgba(255,255,255,0.14); color: #E2E8F0;
+    .screen {
+      display: none;
+      flex: 1;
+      padding-bottom: 84px;
+      overflow-y: auto;
+    }
+    .screen.active { display: block; }
+
+    /* Hero Scene */
+    .hero-wrap {
+      position: relative;
+      overflow: hidden;
+      padding: 14px 16px 52px;
+      color: #fff;
+      min-height: 255px;
+    }
+    .hero-sky-dawn { background: linear-gradient(180deg, #27406E 0%, #C96A6A 45%, #F6A56B 80%, #FFD9A0 100%); }
+    .hero-sky-day  { background: linear-gradient(180deg, #0A57A8 0%, #1E7FD6 45%, #58B1F0 80%, #B5E2FB 100%); }
+    .hero-sky-dusk { background: linear-gradient(180deg, #241F5C 0%, #8A3F86 45%, #E8695A 80%, #FBB45C 100%); }
+    .hero-sky-night{ background: linear-gradient(180deg, #030817 0%, #081737 45%, #0F2A55 80%, #1B4379 100%); }
+
+    .sun-orb {
+      position: absolute; right: 26px; top: 90px;
+      width: 110px; height: 110px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,212,110,0.65) 0%, rgba(255,155,80,0.18) 65%, transparent 72%);
+      pointer-events: none;
+    }
+    .cloud {
+      position: absolute; background: rgba(255,255,255,0.22);
+      border-radius: 999px; height: 20px; pointer-events: none;
+      animation: drift 22s linear infinite;
+    }
+    @keyframes drift { 0% { transform: translateX(-12px); } 50% { transform: translateX(18px); } 100% { transform: translateX(-12px); } }
+
+    .wave-layer {
+      position: absolute; left: -10%; width: 120%; bottom: 0; pointer-events: none;
+    }
+    .wave-back { height: 52px; background: rgba(29,63,115,0.55); border-radius: 45% 55% 0 0; animation: swell 7s ease-in-out infinite; }
+    .wave-mid  { height: 38px; background: rgba(18,48,92,0.75); border-radius: 50% 45% 0 0; animation: swell 5s ease-in-out infinite reverse; }
+    .wave-front{ height: 24px; background: rgba(10,33,71,0.92); border-radius: 40% 60% 0 0; }
+    @keyframes swell { 0%,100% { transform: translateX(-10px) translateY(0); } 50% { transform: translateX(10px) translateY(-3px); } }
+
+    .hero-boat {
+      position: absolute; right: 26px; bottom: 26px; font-size: 38px; color: #fff;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));
+      animation: bob 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+
+    .topbar { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; }
+    .brand-row { display: flex; gap: 10px; align-items: center; }
+    .brand-logo { font-size: 28px; color: #fff; }
+    .brand-title { font-size: 1.05rem; font-weight: 800; line-height: 1.15; }
+    .brand-sub { font-size: 0.72rem; opacity: 0.92; line-height: 1.25; margin-top: 2px; }
+    .top-controls { display: flex; align-items: center; gap: 8px; }
+    .kn-toggle {
+      background: rgba(255,255,255,0.22); border-radius: 999px; padding: 3px;
+      display: flex; align-items: center; cursor: pointer; backdrop-filter: blur(6px);
+    }
+    .kn-toggle span {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; color: #fff;
+    }
+    .kn-toggle span.active { background: #fff; color: var(--navy); }
+    .bell-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.22); color: #fff; font-size: 18px;
+      display: grid; place-items: center; cursor: pointer; position: relative;
+    }
+    .bell-dot {
+      position: absolute; top: 6px; right: 7px; width: 8px; height: 8px;
+      border-radius: 50%; background: var(--danger); border: 1.5px solid #fff;
+    }
+    .port-pill {
+      position: relative; z-index: 3; margin-top: 14px;
       display: inline-flex; align-items: center; gap: 6px;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; }
-    .dot.warn { background: #FBBF24; }
-    .lang-btn {
       background: #fff; color: var(--navy); border: none;
-      padding: 6px 14px; border-radius: 999px; font-weight: 700;
-      cursor: pointer; font-size: 0.82rem;
+      padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.16); cursor: pointer;
     }
-    .container { max-width: 1320px; margin: 20px auto; padding: 0 16px; }
-    .toolbar {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 18px; margin-bottom: 18px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .toolbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    select {
-      padding: 8px 14px; border-radius: 10px; border: 1px solid #CBD5E1;
-      font-size: 0.95rem; font-weight: 600; color: var(--navy); background: #F8FAFC;
-      min-width: 240px;
-    }
-    .btn {
-      background: var(--teal); color: #fff; border: none;
-      padding: 9px 16px; border-radius: 10px; font-weight: 600;
-      cursor: pointer; font-size: 0.88rem; transition: opacity 0.15s;
-    }
-    .btn:hover { opacity: 0.92; }
-    .btn-secondary { background: var(--navy); }
-    .grid {
-      display: grid; grid-template-columns: 1.05fr 1.35fr; gap: 18px;
-    }
-    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
-    .stack { display: flex; flex-direction: column; gap: 18px; }
+    .greeting-block { position: relative; z-index: 3; margin-top: 14px; }
+    .greeting-block h2 { font-size: 1.65rem; font-weight: 800; line-height: 1.15; }
+    .greeting-block p { font-size: 0.8rem; opacity: 0.92; margin-top: 6px; }
+
+    /* Main Content Cards */
+    .home-body { padding: 0 16px; margin-top: -28px; position: relative; z-index: 4; }
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+      background: var(--card); border-radius: 20px; padding: 16px;
+      box-shadow: 0 4px 18px rgba(10, 37, 64, 0.06);
+      border: 1px solid rgba(226, 232, 240, 0.7);
+      margin-bottom: 16px;
     }
-    .card-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+    .safety-banner {
+      border-radius: 14px; padding: 12px 14px;
+      display: flex; align-items: center; gap: 12px;
+      border: 1.5px solid #BBF7D0; background: #ECFDF5;
     }
-    .card-title { font-size: 1rem; font-weight: 700; color: var(--navy); }
-    .badge {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    .safety-banner.caution { border-color: #FDE68A; background: #FFFBEB; }
+    .safety-banner.danger { border-color: #FECACA; background: #FEF2F2; }
+    .safety-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--safe-text); color: #fff;
+      display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
     }
-    .badge-safe { background: var(--safe-bg); color: var(--safe); }
-    .badge-mod { background: var(--mod-bg); color: var(--mod); }
-    .badge-high { background: var(--high-bg); color: var(--high); }
-    .badge-info { background: #E0F2FE; color: #0369A1; }
-    .metrics {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    .safety-banner.caution .safety-icon { background: var(--caution); }
+    .safety-banner.danger .safety-icon { background: var(--danger); }
+    .safety-title { font-size: 1rem; font-weight: 800; color: #065F46; }
+    .safety-banner.caution .safety-title { color: #92400E; }
+    .safety-banner.danger .safety-title { color: #991B1B; }
+    .safety-sub { font-size: 0.76rem; color: var(--text-sec); margin-top: 1px; }
+    .updated-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.72rem; color: var(--primary); font-weight: 600;
+      margin: 10px 2px 12px;
     }
-    @media (max-width: 520px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
-    .metric-box {
-      background: #F8FAFC; border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px;
+    .metrics-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metrics-bot { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .m-chip {
+      background: #F4F7FB; border-radius: 14px; padding: 10px 8px;
+      text-align: center;
     }
-    .metric-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
-    .metric-value { font-size: 1.25rem; font-weight: 800; color: var(--text); margin-top: 2px; }
-    .metric-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-    #map { height: 420px; width: 100%; border-radius: 12px; border: 1px solid var(--border); }
-    .route-summary {
-      margin-top: 12px; background: #F0FDF4; border: 1px solid #BBF7D0;
-      border-radius: 12px; padding: 12px 14px; font-size: 0.86rem;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    .m-chip.row-chip {
+      display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px;
     }
-    @media (max-width: 600px) { .route-summary { grid-template-columns: repeat(2, 1fr); } }
-    .route-item strong { display: block; color: var(--navy); font-size: 0.98rem; }
-    .voice-box { display: flex; flex-direction: column; gap: 10px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 999px;
-      padding: 5px 11px; font-size: 0.78rem; cursor: pointer; color: var(--navy);
+    .m-chip i { font-size: 20px; color: var(--primary); }
+    .m-label { font-size: 0.7rem; color: var(--text-sec); margin-top: 2px; }
+    .m-val { font-size: 0.96rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
+    .sat-foot { text-align: right; font-size: 0.66rem; color: var(--muted); margin-top: 8px; }
+
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .sec-head h3 { font-size: 1rem; font-weight: 800; color: var(--navy); }
+    .sec-link { font-size: 0.8rem; font-weight: 700; color: var(--ocean); cursor: pointer; border: none; background: none; }
+
+    .adv-card {
+      background: #ECFDF5; border: 1px solid #C6F6D5; border-radius: 16px;
+      padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+      cursor: pointer; margin-bottom: 12px;
     }
-    .chip:hover { background: #E2E8F0; }
-    .input-row { display: flex; gap: 8px; }
-    input[type="text"] {
-      flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #CBD5E1;
-      font-size: 0.92rem;
+    .adv-icon {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--primary);
+      color: #fff; display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
     }
-    .answer-box {
-      background: #F8FAFC; border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 14px; font-size: 0.9rem;
-      min-height: 70px; white-space: pre-wrap;
+    .adv-title { font-size: 0.9rem; font-weight: 800; color: #065F46; }
+    .adv-sub { font-size: 0.78rem; color: var(--navy); font-weight: 600; margin-top: 2px; }
+    .adv-meta { font-size: 0.7rem; color: var(--text-sec); margin-top: 2px; }
+
+    .btn-blue {
+      width: 100%; background: var(--ocean); color: #fff; border: none;
+      border-radius: 14px; padding: 13px; font-size: 0.92rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
     }
-    .status-note { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
-    .footer-links {
-      text-align: center; padding: 16px; color: var(--muted); font-size: 0.8rem;
+
+    /* Quick Actions 2x2 */
+    .qa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .qa-card {
+      background: #fff; border-radius: 18px; padding: 14px;
+      box-shadow: 0 3px 12px rgba(10,37,64,0.06); border: 1px solid var(--border);
+      cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 112px;
     }
-    .footer-links a { color: var(--teal); text-decoration: none; font-weight: 600; }
+    .qa-card.sos { background: linear-gradient(135deg, #EF4444, #DC2626); color: #fff; border: none; }
+    .qa-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 20px; margin-bottom: 10px;
+    }
+    .qa-card.sos .qa-icon { background: rgba(255,255,255,0.22); color: #fff; }
+    .qa-title { font-size: 0.88rem; font-weight: 800; }
+    .qa-sub { font-size: 0.7rem; opacity: 0.8; margin-top: 2px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 440px;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 8px 8px; z-index: 500;
+      box-shadow: 0 -2px 12px rgba(10,37,64,0.06);
+    }
+    .nav-btn {
+      border: none; background: transparent; border-radius: 14px;
+      padding: 6px 4px; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; cursor: pointer; color: var(--text-sec);
+    }
+    .nav-btn i { font-size: 21px; }
+    .nav-btn span { font-size: 0.65rem; font-weight: 700; }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+
+    /* Map Screen */
+    .map-topbar {
+      background: #fff; padding: 10px 14px; display: flex;
+      align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border);
+    }
+    .icon-sq {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-size: 19px; cursor: pointer;
+    }
+    .map-center { text-align: center; }
+    .map-center h3 { font-size: 0.94rem; font-weight: 800; }
+    .map-port-chip {
+      margin-top: 3px; display: inline-flex; align-items: center; gap: 5px;
+      background: var(--primary-soft); color: var(--primary-dark); border: none;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .map-canvas-wrap { position: relative; height: 350px; width: 100%; }
+    #leafletMap { height: 100%; width: 100%; }
+    .map-mode-pill {
+      position: absolute; top: 12px; left: 12px; z-index: 400;
+      background: #fff; border-radius: 999px; padding: 3px;
+      display: flex; box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+    }
+    .map-mode-pill button {
+      border: none; background: transparent; padding: 6px 14px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700; color: var(--text-sec); cursor: pointer;
+    }
+    .map-mode-pill button.active { background: var(--primary); color: #fff; }
+    .map-side-btns {
+      position: absolute; right: 12px; top: 60px; z-index: 400;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .map-fab {
+      width: 40px; height: 40px; border-radius: 12px; border: none;
+      background: #fff; color: var(--navy); font-size: 19px; font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); cursor: pointer; display: grid; place-items: center;
+    }
+    .map-fab.blue { background: var(--ocean); color: #fff; }
+    .map-fab.teal { background: var(--primary); color: #fff; }
+
+    .nav-banner {
+      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 410;
+      background: #fff; border-radius: 999px; padding: 7px 10px 7px 14px;
+      display: none; align-items: center; justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2); font-size: 0.78rem; font-weight: 700;
+    }
+    .nav-banner.active { display: flex; }
+    .nav-close {
+      background: var(--danger-bg); color: var(--danger); border: none;
+      padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.72rem; cursor: pointer;
+    }
+
+    .map-sheet {
+      background: #fff; border-radius: 22px 22px 0 0; margin-top: -16px;
+      position: relative; z-index: 420; padding: 14px 16px 20px;
+      box-shadow: 0 -4px 18px rgba(10,37,64,0.1);
+    }
+    .zone-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .zone-pill {
+      min-width: 120px; border: 1.5px solid var(--border); background: #fff;
+      border-radius: 14px; padding: 8px 10px; cursor: pointer; flex-shrink: 0;
+    }
+    .zone-pill.active { border-color: #B45309; background: #FFFBEB; }
+    .zone-tag {
+      display: inline-block; font-size: 0.64rem; font-weight: 800; padding: 2px 7px;
+      border-radius: 999px; background: var(--primary); color: #fff; margin-bottom: 4px;
+    }
+    .zone-pill.active .zone-tag { background: #D97706; }
+    .zone-card {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      margin-bottom: 12px;
+    }
+    .zone-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: #fff; border-radius: 12px; padding: 10px; margin-top: 10px; text-align: center;
+      border: 1px solid var(--border);
+    }
+    .zone-stats strong { display: block; font-size: 0.98rem; color: var(--navy); }
+    .zone-stats span { font-size: 0.68rem; color: var(--text-sec); }
+    .leg-list { margin-top: 10px; font-size: 0.76rem; color: var(--text-sec); display: none; }
+    .leg-list.open { display: block; }
+    .leg-item { padding: 5px 8px; background: #fff; border-radius: 8px; margin-bottom: 4px; border: 1px solid var(--border); }
+
+    /* Voice Screen */
+    .voice-header { padding: 16px; display: flex; align-items: center; gap: 12px; background: #fff; border-bottom: 1px solid var(--border); }
+    .voice-loc-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .loc-chip {
+      padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--border);
+      background: #F8FAFC; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .loc-chip.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+    .voice-hero-card {
+      background: linear-gradient(160deg, #0D7A67 0%, #08584A 100%);
+      color: #fff; border-radius: 22px; padding: 24px 18px; text-align: center;
+      margin-bottom: 16px; box-shadow: 0 8px 24px rgba(15, 166, 136, 0.25);
+    }
+    .mic-circle {
+      width: 82px; height: 82px; border-radius: 50%; margin: 0 auto 14px;
+      background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.35);
+      display: grid; place-items: center; font-size: 34px; cursor: pointer; color: #fff;
+      transition: transform 0.15s;
+    }
+    .mic-circle.recording { background: var(--danger); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .mic-btn-bar {
+      margin: 14px 0 10px; width: 100%; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.18); color: #fff; border-radius: 14px; padding: 12px;
+      font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    }
+    .q-pill {
+      display: flex; align-items: center; gap: 8px; background: #F8FAFC;
+      border: 1px solid #C6F6D5; border-radius: 12px; padding: 10px 12px;
+      font-size: 0.84rem; font-weight: 700; color: var(--primary-dark);
+      cursor: pointer; margin-bottom: 8px;
+    }
+
+    /* Alerts Screen */
+    .filter-row { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; }
+    .filter-chip {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .filter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .alert-card {
+      background: #fff; border-radius: 16px; padding: 14px; margin: 0 16px 12px;
+      border: 1px solid var(--border); cursor: pointer; box-shadow: 0 2px 8px rgba(10,37,64,0.04);
+    }
+
+    /* Profile Screen */
+    .stat-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .stat-card {
+      background: #fff; border-radius: 16px; padding: 16px; text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stat-card strong { font-size: 1.5rem; color: var(--primary); display: block; }
+    .list-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem;
+    }
+    .list-row:last-child { border-bottom: none; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(10, 37, 64, 0.5);
+      display: none; justify-content: center; align-items: flex-end; z-index: 900;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
+      background: #fff; border-radius: 24px 24px 0 0; padding: 18px 16px 26px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-x {
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: #F1F5F9; font-size: 18px; cursor: pointer;
+    }
+    .input-box {
+      width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1;
+      border-radius: 12px; font-size: 0.88rem; margin-bottom: 10px;
+    }
+    .key-status-bar {
+      background: #0F172A; color: #E2E8F0; font-size: 0.68rem;
+      padding: 4px 12px; display: flex; justify-content: space-between; align-items: center;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="brand-icon">⛵</div>
-      <div>
-        <h1>MatsyaMitra · ಮತ್ಸ್ಯಮಿತ್ರ</h1>
-        <p id="subtitle">Safer Seas, Better Catch — Karnataka Artisanal Fisheries DSS</p>
-      </div>
-    </div>
-    <div class="header-actions">
-      <span class="pill"><span class="dot" id="dbDot"></span> <span id="dbStatusText">Checking backend...</span></span>
-      <span class="pill"><span class="dot warn" id="voiceDot"></span> <span id="voiceKeyStatus">Checking Voice Key...</span></span>
-      <button class="lang-btn" id="langToggle" onclick="toggleLang()">ಕನ್ನಡ / EN</button>
-    </div>
-  </header>
+<div class="phone-shell">
+  <!-- Runtime Key Status Bar (Transparently reports Docker zero-key vs full-key status) -->
+  <div class="key-status-bar">
+    <span id="sysDbBadge">● DB: Connecting...</span>
+    <span id="sysVoiceBadge">Voice Key: Checking...</span>
+  </div>
 
-  <div class="container">
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <label for="stationSelect" style="font-weight:700;color:var(--navy);" id="stationLabel">Coastal Landing Station:</label>
-        <select id="stationSelect" onchange="onStationChange()">
-          <option value="">Loading 25 Karnataka stations...</option>
-        </select>
-        <span class="badge badge-info" id="coordsBadge">--°N, --°E</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn" onclick="triggerLiveSync()" id="syncBtn">↻ Refresh Live Open-Meteo</button>
-        <button class="btn btn-secondary" onclick="drawTacticalRoute()" id="routeBtn">🧭 Plot 4-Leg Tactical Route</button>
-      </div>
-    </div>
+  <!-- ==================== 1. HOME SCREEN ==================== -->
+  <section id="screen-home" class="screen active">
+    <div id="heroWrap" class="hero-wrap hero-sky-dusk">
+      <div class="sun-orb"></div>
+      <div class="cloud" style="width:80px;right:12px;top:98px;"></div>
+      <div class="cloud" style="width:60px;left:18px;top:165px;animation-delay:-7s;"></div>
+      <div class="wave-layer wave-back"></div>
+      <div class="wave-layer wave-mid"></div>
+      <div class="wave-layer wave-front"></div>
+      <i class="mdi mdi-sail-boat hero-boat"></i>
 
-    <div class="grid">
-      <div class="stack">
-        <!-- Marine Risk & PFZ Card -->
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title" id="weatherTitle">Live Marine Safety & PFZ Advisory</span>
-            <span class="badge badge-safe" id="safetyBadge">LOADING</span>
+      <div class="topbar">
+        <div class="brand-row">
+          <i class="mdi mdi-sail-boat brand-logo"></i>
+          <div>
+            <div class="brand-title">MatsyaMitra<br/>ಮತ್ಸ್ಯಮಿತ್ರ</div>
+            <div class="brand-sub">ನಮ್ಮ ಸಮುದ್ರ, ನಮ್ಮ ಸ್ನೇಹಿತ<br/>Safer Seas • Better Catch</div>
           </div>
-          <div class="metrics">
-            <div class="metric-box">
-              <div class="metric-label" id="lblWind">Wind Speed</div>
-              <div class="metric-value" id="valWind">--</div>
-              <div class="metric-sub">km/h (10m)</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label" id="lblWave">Wave Height</div>
-              <div class="metric-value" id="valWave">--</div>
-              <div class="metric-sub">meters (Hs)</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label" id="lblRisk">Marine Risk</div>
-              <div class="metric-value" id="valRisk">--</div>
-              <div class="metric-sub">0–10 scale</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label" id="lblSst">Sea Temp (SST)</div>
-              <div class="metric-value" id="valSst">--</div>
-              <div class="metric-sub">°C (Open-Meteo)</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label" id="lblChl">Chlorophyll-a</div>
-              <div class="metric-value" id="valChl">--</div>
-              <div class="metric-sub">mg/m³ (Coastal Est.)</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label" id="lblPfz">PFZ Score</div>
-              <div class="metric-value" id="valPfz">--</div>
-              <div class="metric-sub" id="pfzFreshness">--</div>
-            </div>
-          </div>
-          <div class="status-note" id="lastUpdatedNote">Waiting for station telemetry...</div>
         </div>
-
-        <!-- Grounded Voice / Text Assistant -->
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title" id="voiceTitle">Grounded Vernacular Assistant (Zero-LLM)</span>
-            <span class="badge badge-info">Kannada & English</span>
+        <div class="top-controls">
+          <div class="kn-toggle" onclick="toggleLang()">
+            <span id="btnKn" class="active">KN</span>
+            <span id="btnEn">EN</span>
           </div>
-          <div class="voice-box">
-            <div class="chips">
-              <span class="chip" onclick="askPreset('ಇವತ್ತು ಸಮುದ್ರ ಹೇಗಿದೆ?')">ಇವತ್ತು ಸಮುದ್ರ ಹೇಗಿದೆ?</span>
-              <span class="chip" onclick="askPreset('ಮೀನು ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ?')">ಮೀನು ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ?</span>
-              <span class="chip" onclick="askPreset('Is it safe to sail today?')">Is it safe to sail today?</span>
-              <span class="chip" onclick="askPreset('Where is the best fishing zone?')">Best fishing zone?</span>
-            </div>
-            <div class="input-row">
-              <input type="text" id="voiceQueryInput" placeholder="Ask about sea safety, waves, wind, or fishing zones..." onkeydown="if(event.key==='Enter') sendQuery()" />
-              <button class="btn" onclick="sendQuery()" id="askBtn">Ask</button>
-            </div>
-            <div class="answer-box" id="voiceAnswerBox">Tap a question above or type your query. Answers are hydrated deterministically from the live database (zero LLM hallucination).</div>
-            <audio id="voiceAudio" controls style="display:none;width:100%;height:34px;"></audio>
-            <div class="status-note" id="voiceAudioNote"></div>
-          </div>
+          <button class="bell-btn" onclick="switchTab('alerts')">
+            <i class="mdi mdi-bell"></i>
+            <span class="bell-dot"></span>
+          </button>
         </div>
       </div>
 
-      <!-- Interactive Bathymetric Chartplotter & 4-Leg Routing -->
+      <button class="port-pill" onclick="openPortModal()">
+        <i class="mdi mdi-map-marker"></i>
+        <span id="homePortName">ಮಲ್ಪೆ ಕಡಲಾಚೆ</span>
+        <i class="mdi mdi-chevron-down"></i>
+      </button>
+
+      <div class="greeting-block">
+        <h2 id="greetingText">ಶುಭ ಸಂಜೆ,<br/>ಗಿರೀಶ!</h2>
+        <p id="greetingSub">ಇಂದು ಸಮುದ್ರಕ್ಕಿಳಿಯುವ ಮುನ್ನ ಕಡಲಿನ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ.</p>
+      </div>
+    </div>
+
+    <div class="home-body">
+      <!-- Live Marine Weather Card -->
       <div class="card">
-        <div class="card-header">
-          <span class="card-title" id="mapTitle">Key-Free Bathymetric Chartplotter & 4-Leg Fairway Route</span>
-          <span class="badge badge-info">Esri World Ocean + Leaflet</span>
+        <div id="safetyBanner" class="safety-banner">
+          <div class="safety-icon"><i id="safetyIcon" class="mdi mdi-check"></i></div>
+          <div>
+            <div class="safety-title" id="safetyTitle">ಮೀನುಗಾರಿಕೆಗೆ ಸುರಕ್ಷಿತ</div>
+            <div class="safety-sub" id="safetySub">ತಿಳಿ &amp; ಶಾಂತ ವಾತಾವರಣ</div>
+          </div>
         </div>
-        <div id="map"></div>
-        <div class="route-summary" id="routeSummary">
-          <div class="route-item"><span id="lblTarget">Target PFZ</span><strong id="routeTarget">--</strong></div>
-          <div class="route-item"><span id="lblDist">4-Leg Distance</span><strong id="routeDist">-- NM</strong></div>
-          <div class="route-item"><span id="lblFuel">Est. Diesel</span><strong id="routeFuel">-- L</strong></div>
-          <div class="route-item"><span id="lblCost">Fuel Cost (₹88.5/L)</span><strong id="routeCost">₹--</strong></div>
+        <div class="updated-row">
+          <span id="updatedAgoText">((•)) 5 ನಿಮಿಷ ಹಿಂದೆ ನವೀಕರಿಸಲಾಗಿದೆ</span>
+          <span style="cursor:pointer;color:var(--ocean)" onclick="refreshAllData()">↻ Sync</span>
         </div>
-        <div class="status-note" id="routeNote">
-          4-Leg Tactical Fairway: (1) Harbor Exit → (2) 15m Contour Shoal Clearance → (3) Deepwater Transit → (4) Frontal Trawl Sweep.
+
+        <div class="metrics-top">
+          <div class="m-chip">
+            <i class="mdi mdi-weather-windy"></i>
+            <div class="m-label" data-i18n="wind">ಗಾಳಿ</div>
+            <div class="m-val" id="valWind">-- km/h</div>
+          </div>
+          <div class="m-chip">
+            <i class="mdi mdi-waves"></i>
+            <div class="m-label" data-i18n="waves">ಅಲೆಗಳು</div>
+            <div class="m-val" id="valWaves">-- m</div>
+          </div>
+          <div class="m-chip">
+            <i class="mdi mdi-shield-check-outline"></i>
+            <div class="m-label" data-i18n="risk">ಸಮುದ್ರ ಅಪಾಯ</div>
+            <div class="m-val" id="valRisk">-- / 10</div>
+          </div>
+        </div>
+        <div class="metrics-bot">
+          <div class="m-chip row-chip">
+            <i class="mdi mdi-thermometer"></i>
+            <div>
+              <div class="m-label" data-i18n="sst">ಕಡಲ ತಾಪಮಾನ</div>
+              <div class="m-val" id="valSst">-- °C</div>
+            </div>
+          </div>
+          <div class="m-chip row-chip">
+            <i class="mdi mdi-leaf"></i>
+            <div>
+              <div class="m-label" data-i18n="chl">ಕ್ಲೋರೋಫಿಲ್</div>
+              <div class="m-val" id="valChl">-- mg/m³</div>
+            </div>
+          </div>
+        </div>
+        <div class="sat-foot" id="satFooter">ಉಪಗ್ರಹ &amp; ನೇರ ಮಾಹಿತಿ: Open-Meteo / GEE</div>
+      </div>
+
+      <!-- Today's Advisory -->
+      <div class="sec-head">
+        <h3 data-i18n="today_adv">ಇಂದಿನ ಸಲಹೆ</h3>
+        <button class="sec-link" onclick="switchTab('alerts')" data-i18n="view_all">ಎಲ್ಲವನ್ನೂ ನೋಡಿ →</button>
+      </div>
+      <div class="adv-card" onclick="switchTab('map')">
+        <div class="adv-icon"><i class="mdi mdi-fish"></i></div>
+        <div style="flex:1">
+          <div class="adv-title" data-i18n="pfz_banner">ಮೀನುಗಾರಿಕೆಗೆ ಯೋಗ್ಯ ವಲಯ</div>
+          <div class="adv-sub" id="homeBestZoneName">ಸಮೀಪದ ಮೀನು ವಲಯ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div>
+          <div class="adv-meta" id="homeBestZoneMeta">INCOIS / PFZ Advisory</div>
+        </div>
+        <i class="mdi mdi-chevron-right" style="font-size:20px;color:var(--primary)"></i>
+      </div>
+      <button class="btn-blue" onclick="switchTab('map')">
+        <i class="mdi mdi-map-outline"></i>
+        <span data-i18n="view_map">ನಕ್ಷೆಯಲ್ಲಿ ವೀಕ್ಷಿಸಿ</span>
+      </button>
+
+      <!-- Quick Actions -->
+      <div class="sec-head"><h3 data-i18n="facilities">ಸೌಲಭ್ಯಗಳು</h3></div>
+      <div class="qa-grid">
+        <div class="qa-card sos" onclick="openSosModal()">
+          <div class="qa-icon"><i class="mdi mdi-lifebuoy"></i></div>
+          <div>
+            <div class="qa-title" data-i18n="qa_sos">ತುರ್ತು ಸಹಾಯ (SOS)</div>
+            <div class="qa-sub" data-i18n="qa_sos_sub">ಸಹಾಯಕ್ಕೆ ಕರೆ ಮಾಡಿ</div>
+          </div>
+        </div>
+        <div class="qa-card" onclick="openPortsModal()">
+          <div class="qa-icon" style="background:var(--ocean-soft);color:var(--ocean)"><i class="mdi mdi-anchor"></i></div>
+          <div>
+            <div class="qa-title" data-i18n="qa_ports">ಬಂದರು ಸ್ಥಿತಿ</div>
+            <div class="qa-sub" data-i18n="qa_ports_sub">ಎಲ್ಲಾ ಬಂದರುಗಳ ಗಾಳಿ, ಅಲೆ</div>
+          </div>
+        </div>
+        <div class="qa-card" onclick="openCatchModal()">
+          <div class="qa-icon" style="background:var(--primary-soft);color:var(--primary)"><i class="mdi mdi-fish"></i></div>
+          <div>
+            <div class="qa-title" data-i18n="qa_catch">ಮೀನಿನ ಲೆಕ್ಕ</div>
+            <div class="qa-sub" data-i18n="qa_catch_sub">ಇಂದಿನ ಮೀನು ಬರೆಯಿರಿ</div>
+          </div>
+        </div>
+        <div class="qa-card" onclick="openGearModal()">
+          <div class="qa-icon" style="background:#F3E8FF;color:#7C3AED"><i class="mdi mdi-clipboard-check-outline"></i></div>
+          <div>
+            <div class="qa-title" data-i18n="qa_gear">ಸಾಮಗ್ರಿ ತಪಾಸಣೆ</div>
+            <div class="qa-sub" data-i18n="qa_gear_sub">ಹೊರಡುವ ಮುನ್ನ ಪರಿಶೀಲಿಸಿ</div>
+          </div>
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- ==================== 2. MAP SCREEN ==================== -->
+  <section id="screen-map" class="screen">
+    <div class="map-topbar">
+      <div class="icon-sq"><i class="mdi mdi-compass-outline"></i></div>
+      <div class="map-center">
+        <h3 data-i18n="map_title">ಮೀನುಗಾರಿಕೆ ನಕ್ಷೆ</h3>
+        <button class="map-port-chip" onclick="openPortModal()">
+          <span>• <span data-i18n="from">ಇಂದ:</span> <span id="mapPortLabel">ಕುಂದಾಪುರ</span> ▾</span>
+        </button>
+      </div>
+      <button class="icon-sq" style="background:#F8FAFC;color:var(--navy)" onclick="refreshAllData()">
+        <i class="mdi mdi-refresh"></i>
+      </button>
+    </div>
+
+    <div class="map-canvas-wrap">
+      <div id="mapModePill" class="map-mode-pill">
+        <button id="modeZoneBtn" class="active" onclick="setMapMode('zones')" data-i18n="fish_zones">ಮೀನು ವಲಯ</button>
+        <button id="modeRiskBtn" onclick="setMapMode('risk')" data-i18n="sea_risk">ಸಮುದ್ರ ಅಪಾಯ</button>
+      </div>
+      <div id="navBanner" class="nav-banner">
+        <span id="navBannerText">🟢 Port → 🔴 Fishing Ground</span>
+        <button class="nav-close" onclick="exitNavMode()">✕ <span data-i18n="close">ಮುಚ್ಚಿ</span></button>
+      </div>
+
+      <div id="leafletMap"></div>
+
+      <div class="map-side-btns">
+        <button class="map-fab blue" title="Switch Imagery / Bathymetry" onclick="toggleMapLayer()"><i class="mdi mdi-layers"></i></button>
+        <button class="map-fab" onclick="leafletMap.zoomIn()">+</button>
+        <button class="map-fab" onclick="leafletMap.zoomOut()">−</button>
+        <button class="map-fab teal" onclick="focusPortOnMap()"><i class="mdi mdi-crosshairs-gps"></i></button>
+      </div>
+    </div>
+
+    <div class="map-sheet">
+      <div id="mapBrowseSheet">
+        <div style="font-size:0.86rem;font-weight:800;margin-bottom:8px;" id="bestZonesHeading">ಬಂದರಿನಿಂದ ಉತ್ತಮ ವಲಯಗಳು</div>
+        <div class="zone-strip" id="zoneStrip"></div>
+        <div class="zone-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <div style="font-size:1rem;font-weight:800;" id="selZoneTitle">Navunda Fishing Ground</div>
+              <div style="font-size:0.74rem;color:var(--text-sec);" id="selZoneMeta">INCOIS ಬುಲೆಟಿನ್ • --</div>
+            </div>
+            <span style="background:var(--safe-bg);color:var(--safe-text);padding:4px 9px;border-radius:999px;font-size:0.72rem;font-weight:800;" id="selZoneScore">ಉಪಗ್ರಹ ಅಂಕ 74%</span>
+          </div>
+          <div class="zone-stats">
+            <div><strong id="zDist">-- NM</strong><span data-i18n="distance">ದೂರ</span></div>
+            <div><strong id="zTime">--</strong><span data-i18n="est_time">ಸಮಯ (ಅಂದಾಜು)</span></div>
+            <div><strong id="zFuel" style="color:#D97706">-- L</strong><span data-i18n="est_diesel">ಡೀಸೆಲ್ (ಅಂದಾಜು)</span></div>
+          </div>
+        </div>
+        <button class="btn-blue" style="margin-bottom:0" onclick="enterNavMode()">
+          <i class="mdi mdi-map-marker-path"></i>
+          <span data-i18n="show_sea_route">ಸಮುದ್ರ ಮಾರ್ಗ ತೋರಿಸಿ &gt;</span>
+        </button>
+      </div>
+
+      <div id="mapNavSheet" style="display:none;">
+        <div class="zone-stats" style="margin-top:0;margin-bottom:10px;">
+          <div><strong id="navDist">-- NM</strong><span id="navDistKm">-- km</span></div>
+          <div><strong id="navTime">--</strong><span>@ 10.5 kn</span></div>
+          <div><strong id="navFuel" style="color:#D97706">-- L</strong><span id="navCost">~₹--</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div style="font-size:0.95rem;font-weight:800;" id="navTargetTitle">--</div>
+            <div style="font-size:0.72rem;color:var(--text-sec);" id="navTargetSub">4-Leg Coastal Fairway Route</div>
+          </div>
+          <button class="kn-toggle" style="background:var(--ocean-soft);color:var(--ocean);border:none;padding:6px 12px;font-weight:700;font-size:0.76rem;" onclick="toggleLegs()">ಹಂತಗಳು ▾</button>
+        </div>
+        <div id="legList" class="leg-list open"></div>
+        <button class="btn-blue" style="margin-top:10px;margin-bottom:0" onclick="alert(lang==='kn' ? 'ದೋಣಿ ಜಿಪಿಎಸ್ ಟ್ರ್ಯಾಕಿಂಗ್ ಸಕ್ರಿಯವಾಗಿದೆ! ಸುರಕ್ಷಿತ ಪ್ರಯಾಣ!' : 'Boat GPS Navigation Active! Sail safely.')">
+          <i class="mdi mdi-navigation"></i>
+          <span data-i18n="start_nav">ಆರಂಭಿಸಿ - ನನ್ನ ದೋಣಿ ಹಿಂಬಾಲಿಸಿ</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. ALERTS SCREEN ==================== -->
+  <section id="screen-alerts" class="screen">
+    <div class="map-topbar">
+      <div class="icon-sq"><i class="mdi mdi-bell-outline"></i></div>
+      <div class="map-center">
+        <h3 data-i18n="alerts_title">ಎಚ್ಚರಿಕೆಗಳು &amp; ಪ್ರಕಟಣೆಗಳು</h3>
+        <div style="font-size:0.72rem;color:var(--primary);font-weight:700;" id="alertsCountSub">• ಲೈವ್ ಸಂಪರ್ಕದಲ್ಲಿದೆ</div>
+      </div>
+      <button class="icon-sq" style="background:#F8FAFC;color:var(--navy)" onclick="loadAlerts()">
+        <i class="mdi mdi-refresh"></i>
+      </button>
+    </div>
+    <div class="filter-row">
+      <button class="filter-chip active" onclick="filterAlerts('all', this)" id="fltAll">ಎಲ್ಲವೂ (0)</button>
+      <button class="filter-chip" onclick="filterAlerts('advisory', this)" id="fltAdv">ಮೀನುಗಾರಿಕೆ ಮಾಹಿತಿ (0)</button>
+      <button class="filter-chip" onclick="filterAlerts('weather', this)" id="fltWeather">ಹವಾಮಾನ (0)</button>
+    </div>
+    <div id="alertsList"></div>
+  </section>
+
+  <!-- ==================== 4. VOICE SCREEN ==================== -->
+  <section id="screen-voice" class="screen">
+    <div class="voice-header">
+      <div class="icon-sq" style="background:var(--primary);color:#fff;width:42px;height:42px;"><i class="mdi mdi-waves"></i></div>
+      <div>
+        <h3 style="font-size:1.05rem;font-weight:800;" data-i18n="voice_title">ಮತ್ಸ್ಯಮಿತ್ರ ಧ್ವನಿ ಸಹಾಯಕ</h3>
+        <p style="font-size:0.76rem;color:var(--text-sec);" data-i18n="voice_sub">ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಸಮುದ್ರದ ಬಗ್ಗೆ ಕೇಳಿ</p>
+      </div>
+    </div>
+    <div style="padding:14px 16px;">
+      <div class="card" style="padding:12px;">
+        <div style="font-size:0.8rem;font-weight:700;margin-bottom:8px;" data-i18n="choose_coastal">ನಿಮ್ಮ ಕರಾವಳಿ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ</div>
+        <div class="voice-loc-strip" id="voiceLocStrip"></div>
+      </div>
+
+      <div class="voice-hero-card">
+        <button id="micBtn" class="mic-circle" onclick="toggleMicRecording()"><i class="mdi mdi-microphone"></i></button>
+        <div style="font-size:1.25rem;font-weight:800;" id="micPromptTitle">ಮಾತನಾಡಲು ಒತ್ತಿ</div>
+        <div style="font-size:0.78rem;opacity:0.85;margin-top:4px;">Kannada · English · 25 sec max</div>
+        <button class="mic-btn-bar" onclick="toggleMicRecording()">
+          <i class="mdi mdi-microphone"></i> <span id="micBtnLabel">ಮಾತನಾಡಲು ಒತ್ತಿ</span>
+        </button>
+        <div style="font-size:0.8rem;font-weight:700;"><i class="mdi mdi-map-marker"></i> <span id="voicePortLabel">ಕುಂದಾಪುರ</span></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:0.86rem;font-weight:800;margin-bottom:10px;" data-i18n="try_asking">ಹೀಗೆ ಕೇಳಿ</div>
+        <div class="q-pill" onclick="askVoiceText('ಸಮುದ್ರ ಹೇಗಿದೆ?')"><i class="mdi mdi-chat-question-outline"></i> ಸಮುದ್ರ ಹೇಗಿದೆ?</div>
+        <div class="q-pill" onclick="askVoiceText('ಸಮುದ್ರಕ್ಕೆ ಹೋಗಬಹುದಾ?')"><i class="mdi mdi-chat-question-outline"></i> ಸಮುದ್ರಕ್ಕೆ ಹೋಗಬಹುದಾ?</div>
+        <div class="q-pill" onclick="askVoiceText('ಮೀನು ಸಿಗುವ ಜಾಗ ಎಲ್ಲಿ?')"><i class="mdi mdi-chat-question-outline"></i> ಮೀನು ಸಿಗುವ ಜಾಗ ಎಲ್ಲಿ?</div>
+        <div class="q-pill" onclick="askVoiceText('Is it safe to sail today?')"><i class="mdi mdi-chat-question-outline"></i> Is it safe to sail today?</div>
+
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <input id="voiceTextInput" class="input-box" style="margin-bottom:0" placeholder="ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ / Type a question..." onkeydown="if(event.key==='Enter') askVoiceText()" />
+          <button class="btn-blue" style="width:auto;margin:0;padding:0 16px;" onclick="askVoiceText()">ಕೇಳಿ</button>
+        </div>
+        <div id="voiceAnswerCard" style="display:none;margin-top:12px;background:#ECFDF5;border:1px solid #BBF7D0;border-radius:14px;padding:12px;">
+          <div style="font-size:0.72rem;font-weight:800;color:var(--primary-dark);margin-bottom:4px;">ಮತ್ಸ್ಯಮಿತ್ರದ ಉತ್ತರ (Grounded Live DB):</div>
+          <div id="voiceAnswerText" style="font-size:0.9rem;font-weight:600;color:var(--navy);"></div>
+          <audio id="voiceAudioPlayer" controls style="display:none;width:100%;margin-top:8px;height:36px;"></audio>
+          <div id="voiceAudioStatus" style="font-size:0.72rem;color:var(--text-sec);margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. PROFILE SCREEN ==================== -->
+  <section id="screen-profile" class="screen">
+    <div class="map-topbar">
+      <h3 style="font-size:1.1rem;font-weight:800;" data-i18n="prof_title">ಪ್ರೊಫೈಲ್ &amp; ದೋಣಿ ಮಾಹಿತಿ</h3>
+      <button class="icon-sq" style="border-radius:50%;" onclick="openProfileEdit()"><i class="mdi mdi-pencil"></i></button>
+    </div>
+    <div style="padding:18px 16px;">
+      <div style="text-align:center;margin-bottom:16px;">
+        <div style="width:72px;height:72px;border-radius:50%;border:2px solid var(--primary);background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:34px;margin:0 auto 8px;">
+          <i class="mdi mdi-sail-boat"></i>
+        </div>
+        <h2 id="profDisplayName" style="font-size:1.25rem;font-weight:800;">ಗಿರೀಶ</h2>
+        <div id="profSub" style="font-size:0.82rem;color:var(--text-sec);">ಗಿರಿಸಾಗರ • ಕುಂದಾಪುರ</div>
+      </div>
+
+      <div class="stat-pair">
+        <div class="stat-card"><strong id="statTrips">2</strong><span style="font-size:0.75rem;color:var(--text-sec);" data-i18n="prof_trips">ದಾಖಲಾದ ಪ್ರಯಾಣ</span></div>
+        <div class="stat-card"><strong id="statKg">618</strong><span style="font-size:0.75rem;color:var(--text-sec);" data-i18n="prof_kg">ದಾಖಲಾದ ಮೀನು (ಕೆಜಿ)</span></div>
+      </div>
+
+      <div class="sec-head"><h3 data-i18n="vessel_info">ದೋಣಿಯ ವಿವರಗಳು</h3><button class="sec-link" onclick="openProfileEdit()">ಬದಲಾಯಿಸಿ</button></div>
+      <div class="card">
+        <div class="list-row"><span>ದೋಣಿಯ ಹೆಸರು</span><strong id="profVesselName">ಗಿರಿಸಾಗರ</strong></div>
+        <div class="list-row"><span>ನೋಂದಣಿ ಸಂಖ್ಯೆ</span><strong id="profRegNo">KA-04-MM-1142</strong></div>
+        <div class="list-row"><span>ದೋಣಿಯ ಪ್ರಕಾರ</span><strong id="profVesselType">ಸಾಂಪ್ರದಾಯಿಕ ದೋಣಿ (Canoe)</strong></div>
+      </div>
+
+      <div class="sec-head"><h3 data-i18n="port_area">ಸ್ಥಳ ಮತ್ತು ಬಂದರು</h3></div>
+      <div class="card">
+        <div class="list-row">
+          <span>ಮುಖ್ಯ ತವರು ಬಂದರು</span>
+          <button class="map-port-chip" onclick="openPortModal()"><span id="profHomePort">ಕುಂದಾಪುರ</span> &gt;</button>
+        </div>
+        <div class="list-row"><span>ವ್ಯಾಪ್ತಿ ಪ್ರದೇಶ</span><strong>ಕರ್ನಾಟಕ ಕರಾವಳಿ ತೀರ</strong></div>
+      </div>
+
+      <div class="sec-head"><h3>ಭಾಷೆ (LANGUAGE)</h3></div>
+      <div class="card">
+        <div class="list-row" style="cursor:pointer" onclick="setLang('en')">
+          <span>English</span>
+          <i id="chkEn" class="mdi mdi-circle-outline" style="font-size:20px;color:var(--muted)"></i>
+        </div>
+        <div class="list-row" style="cursor:pointer" onclick="setLang('kn')">
+          <span>ಕನ್ನಡ (Coastal Kannada)</span>
+          <i id="chkKn" class="mdi mdi-check-circle" style="font-size:20px;color:var(--primary)"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><i class="mdi mdi-home"></i><span data-i18n="tab_home">ಮುಖಪುಟ</span></button>
+    <button class="nav-btn" id="nav-map" onclick="switchTab('map')"><i class="mdi mdi-map-marker"></i><span data-i18n="tab_map">ನಕ್ಷೆ</span></button>
+    <button class="nav-btn" id="nav-alerts" onclick="switchTab('alerts')"><i class="mdi mdi-bell"></i><span data-i18n="tab_alerts">ಎಚ್ಚರಿಕೆಗಳು</span></button>
+    <button class="nav-btn" id="nav-voice" onclick="switchTab('voice')"><i class="mdi mdi-microphone"></i><span data-i18n="tab_voice">ಧ್ವನಿ</span></button>
+    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><i class="mdi mdi-account"></i><span data-i18n="tab_profile">ಪ್ರೊಫೈಲ್</span></button>
+  </nav>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<!-- Port Selector Modal -->
+<div id="modal-port" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-port')">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>ಕರಾವಳಿ ಬಂದರು ಆಯ್ಕೆಮಾಡಿ (25)</h3><button class="close-x" onclick="closeModal('modal-port')">✕</button></div>
+    <div id="portListBody"></div>
   </div>
+</div>
 
-  <div class="footer-links">
-    MatsyaMitra v1.0 · <a href="/docs" target="_blank">API Docs (/docs)</a> · <a href="/api/v1/health" target="_blank">Health (/api/v1/health)</a> · Built with FastAPI, Open-Meteo Marine &amp; Leaflet
+<!-- SOS Distress Modal -->
+<div id="modal-sos" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-sos')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div><h3 style="color:var(--danger)">ತುರ್ತು ಅಪಾಯದ ಕರೆ (SOS)</h3><p style="font-size:0.74rem;color:var(--text-sec)">ಸಮುದ್ರ ಭದ್ರತೆ &amp; ತುರ್ತು ಸಂದೇಶ</p></div>
+      <button class="close-x" onclick="closeModal('modal-sos')">✕</button>
+    </div>
+    <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:14px;padding:12px;margin-bottom:12px;text-align:center;">
+      <div style="font-size:0.74rem;color:var(--danger);font-weight:700;" id="sosGpsLabel">• ಕೊನೆಯ / ಬಂದರು GPS ಸ್ಥಾನ</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;margin-top:8px;font-weight:800;font-size:1rem;">
+        <div><span style="font-size:0.68rem;color:var(--text-sec);display:block">ಅಕ್ಷಾಂಶ (LAT)</span><span id="sosLat">--</span></div>
+        <div><span style="font-size:0.68rem;color:var(--text-sec);display:block">ರೇಖಾಂಶ (LON)</span><span id="sosLon">--</span></div>
+      </div>
+    </div>
+    <a id="sosSmsLink" href="sms:1093?body=SOS%20Fishing%20Vessel%20Distress" style="text-decoration:none;">
+      <div style="background:var(--danger);color:#fff;border-radius:14px;padding:14px;margin-bottom:14px;">
+        <strong>ತುರ್ತು ಸಂದೇಶ ಕಳುಹಿಸಿ (SMS)</strong>
+        <div style="font-size:0.74rem;opacity:0.9;margin-top:2px;">ಕರಾವಳಿ ಪೊಲೀಸರಿಗೆ (1093) ನಿಮ್ಮ ಜಾಗದ ನಕ್ಷೆ ಮತ್ತು ತುರ್ತು ಸಂದೇಶ ಕಳುಹಿಸುತ್ತದೆ</div>
+      </div>
+    </a>
+    <div class="card" style="padding:12px;"><div style="display:flex;justify-content:space-between;align-items:center;"><div><strong>ಕರಾವಳಿ ಕಾವಲು ಪಡೆ (Coast Guard)</strong><div style="font-size:0.72rem;color:var(--text-sec)">ಉಚಿತ ತುರ್ತು ಸಹಾಯವಾಣಿ</div></div><a href="tel:1554" style="background:var(--danger);color:#fff;padding:7px 12px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.78rem;">📞 ಕರೆ ಮಾಡಿ 1554</a></div></div>
+    <div class="card" style="padding:12px;"><div style="display:flex;justify-content:space-between;align-items:center;"><div><strong>ಕರ್ನಾಟಕ ಕರಾವಳಿ ಭದ್ರತಾ ಪೊಲೀಸ್</strong><div style="font-size:0.72rem;color:var(--text-sec)">CSP Helpline</div></div><a href="tel:1093" style="background:var(--danger);color:#fff;padding:7px 12px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.78rem;">📞 ಕರೆ ಮಾಡಿ 1093</a></div></div>
+    <div class="card" style="padding:12px;"><div style="display:flex;justify-content:space-between;align-items:center;"><div><strong>ರಾಷ್ಟ್ರೀಯ ತುರ್ತು ಸೇವೆ (112)</strong><div style="font-size:0.72rem;color:var(--text-sec)">Police, Ambulance &amp; Fire</div></div><a href="tel:112" style="background:var(--danger);color:#fff;padding:7px 12px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.78rem;">📞 ಕರೆ ಮಾಡಿ 112</a></div></div>
   </div>
+</div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script>
-    let allStations = [];
-    let currentStation = null;
-    let lang = 'en';
-    let map, markersLayer, routeLayer;
+<!-- Ports Status Modal -->
+<div id="modal-ports" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-ports')">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>ಬಂದರುಗಳ ಸಮುದ್ರ ಸ್ಥಿತಿ (25)</h3><button class="close-x" onclick="closeModal('modal-ports')">✕</button></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;text-align:center;">
+      <div style="background:var(--safe-bg);color:var(--safe-text);padding:10px;border-radius:12px;"><strong id="cntCalm" style="font-size:1.3rem;display:block">0</strong>ಶಾಂತ</div>
+      <div style="background:var(--caution-bg);color:#B45309;padding:10px;border-radius:12px;"><strong id="cntMod" style="font-size:1.3rem;display:block">0</strong>ಎಚ್ಚರಿಕೆ</div>
+      <div style="background:var(--danger-bg);color:var(--danger);padding:10px;border-radius:12px;"><strong id="cntRisk" style="font-size:1.3rem;display:block">0</strong>ಅಪಾಯ</div>
+    </div>
+    <div id="portsStatusList"></div>
+  </div>
+</div>
 
-    const i18n = {
-      en: {
-        subtitle: "Safer Seas, Better Catch — Karnataka Artisanal Fisheries DSS",
-        stationLabel: "Coastal Landing Station:",
-        weatherTitle: "Live Marine Safety & PFZ Advisory",
-        voiceTitle: "Grounded Vernacular Assistant (Zero-LLM)",
-        mapTitle: "Key-Free Bathymetric Chartplotter & 4-Leg Fairway Route",
-        syncBtn: "↻ Refresh Live Open-Meteo",
-        routeBtn: "🧭 Plot 4-Leg Tactical Route",
-        lblWind: "Wind Speed", lblWave: "Wave Height", lblRisk: "Marine Risk",
-        lblSst: "Sea Temp (SST)", lblChl: "Chlorophyll-a", lblPfz: "PFZ Score",
-        askBtn: "Ask"
-      },
-      kn: {
-        subtitle: "ನಮ್ಮ ಸಮುದ್ರ, ನಮ್ಮ ಸ್ನೇಹಿತ — ಕರ್ನಾಟಕ ಮೀನುಗಾರರ ಸುರಕ್ಷತಾ ವ್ಯವಸ್ಥೆ",
-        stationLabel: "ಕರಾವಳಿ ಬಂದರು / ಕೇಂದ್ರ:",
-        weatherTitle: "ನೇರ ಕಡಲಿನ ಸುರಕ್ಷತೆ ಮತ್ತು ಮೀನುಗಾರಿಕೆ ಸಲಹೆ",
-        voiceTitle: "ಕನ್ನಡ ಧ್ವನಿ / ಮಾಹಿತಿ ಸಹಾಯಕ",
-        mapTitle: "ಆಳ-ನಕ್ಷೆ (Bathymetry) ಮತ್ತು 4-ಹಂತದ ಸುರಕ್ಷಿತ ನೌಕಾ ಮಾರ್ಗ",
-        syncBtn: "↻ ನೇರ ಹವಾಮಾನ ನವೀಕರಿಸಿ",
-        routeBtn: "🧭 4-ಹಂತದ ಮಾರ್ಗ ತೋರಿಸಿ",
-        lblWind: "ಗಾಳಿಯ ವೇಗ", lblWave: "ಅಲೆಗಳ ಎತ್ತರ", lblRisk: "ಸಮುದ್ರ ಅಪಾಯ",
-        lblSst: "ಕಡಲ ತಾಪಮಾನ", lblChl: "ಕ್ಲೋರೋಫಿಲ್", lblPfz: "ಮೀನು ವಲಯ ಅಂಕ",
-        askBtn: "ಕೇಳಿ"
-      }
-    };
+<!-- Catch Logbook Modal -->
+<div id="modal-catch" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-catch')">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>ಮೀನಿನ ಲೆಕ್ಕ (Catch Logbook)</h3><button class="close-x" onclick="closeModal('modal-catch')">✕</button></div>
+    <select id="catchSpecies" class="input-box">
+      <option value="ಬಂಗುಡೆ (Mackerel)">ಬಂಗುಡೆ (Mackerel)</option>
+      <option value="ಭೂತಾಯಿ (Sardine)">ಭೂತಾಯಿ (Sardine)</option>
+      <option value="ಅಂಜಲ್ (Kingfish / Seer)">ಅಂಜಲ್ (Kingfish / Seer)</option>
+      <option value="ಮಾನಜಿ (Pomfret)">ಮಾನಜಿ (Pomfret)</option>
+      <option value="ಸೀಗಡಿ (Prawns)">ಸೀಗಡಿ (Prawns)</option>
+      <option value="ಟ್ಯೂನಾ (Tuna)">ಟ್ಯೂನಾ (Tuna)</option>
+    </select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <input id="catchKg" type="number" class="input-box" placeholder="ತೂಕ (KG)" />
+      <input id="catchRate" type="number" class="input-box" placeholder="ದರ (₹/KG)" />
+    </div>
+    <button class="btn-blue" onclick="addCatchEntry()" style="margin-bottom:14px;">+ ಮೀನಿನ ಲೆಕ್ಕ ಸೇರಿಸಿ (Save Catch)</button>
+    <div id="catchHistoryList"></div>
+  </div>
+</div>
 
-    function toggleLang() {
-      lang = lang === 'en' ? 'kn' : 'en';
-      const t = i18n[lang];
-      Object.keys(t).forEach(k => {
-        const el = document.getElementById(k);
-        if (el) el.textContent = t[k];
+<!-- Gear Checklist Modal -->
+<div id="modal-gear" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-gear')">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>ಸಾಮಗ್ರಿ ತಪಾಸಣೆ (Safety Checklist)</h3><button class="close-x" onclick="closeModal('modal-gear')">✕</button></div>
+    <div style="background:#ECFDF5;border:1px solid #BBF7D0;border-radius:14px;padding:12px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.86rem;">
+        <span id="gearReadyLabel">0 / 7 ಪರಿಶೀಲಿಸಲಾಗಿದೆ</span>
+        <span id="gearPct" style="color:var(--primary)">0%</span>
+      </div>
+      <div style="height:8px;background:#D1FAE5;border-radius:999px;margin-top:8px;overflow:hidden;">
+        <div id="gearBar" style="height:100%;width:0%;background:var(--primary);transition:width 0.2s;"></div>
+      </div>
+    </div>
+    <div id="gearItemsList"></div>
+  </div>
+</div>
+
+<!-- Alert Detail Modal -->
+<div id="modal-alert-detail" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-alert-detail')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div><span id="adBadge" style="background:var(--ocean-soft);color:var(--ocean);padding:3px 9px;border-radius:999px;font-size:0.7rem;font-weight:800;">INCOIS</span><h3 id="adTitle" style="margin-top:6px;">--</h3></div>
+      <button class="close-x" onclick="closeModal('modal-alert-detail')">✕</button>
+    </div>
+    <div class="zone-stats" style="margin-bottom:12px;">
+      <div><strong id="adDist">-- km</strong><span>ದೂರ</span></div>
+      <div><strong id="adBear">--°</strong><span>ದಿಕ್ಕು</span></div>
+      <div><strong id="adDepth">-- m</strong><span>ಆಳ</span></div>
+    </div>
+    <div class="card" style="padding:12px;border-left:4px solid var(--ocean);"><strong style="font-size:0.75rem;color:var(--ocean);">ಮೂಲ ಪ್ರಕಟಣೆ:</strong><p id="adBodyEn" style="font-size:0.82rem;margin-top:4px;"></p></div>
+    <div class="card" style="padding:12px;"><strong style="font-size:0.75rem;color:var(--primary);">ಕನ್ನಡದಲ್ಲಿ:</strong><p id="adBodyKn" style="font-size:0.84rem;margin-top:4px;"></p></div>
+    <button class="btn-blue" onclick="speakAlertDetail()"><i class="mdi mdi-volume-high"></i> ಕನ್ನಡದಲ್ಲಿ ಕೇಳಿ (Listen)</button>
+    <audio id="adAudio" controls style="display:none;width:100%;margin-bottom:10px;"></audio>
+    <div id="adAudioNote" style="font-size:0.74rem;color:var(--text-sec);margin-bottom:10px;"></div>
+    <button class="btn-blue" style="background:var(--primary);margin-bottom:0;" onclick="closeModal('modal-alert-detail'); switchTab('map');">ನಕ್ಷೆಯಲ್ಲಿ ವೀಕ್ಷಿಸಿ</button>
+  </div>
+</div>
+
+<!-- Profile Edit Modal -->
+<div id="modal-profile-edit" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-profile-edit')">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>ಪ್ರೊಫೈಲ್ ಬದಲಾಯಿಸಿ</h3><button class="close-x" onclick="closeModal('modal-profile-edit')">✕</button></div>
+    <input id="inName" class="input-box" placeholder="ಮೀನುಗಾರರ ಹೆಸರು (e.g. ಗಿರೀಶ)" />
+    <input id="inBoat" class="input-box" placeholder="ದೋಣಿಯ ಹೆಸರು (e.g. ಗಿರಿಸಾಗರ)" />
+    <input id="inReg" class="input-box" placeholder="ನೋಂದಣಿ ಸಂಖ್ಯೆ (e.g. KA-04-MM-1142)" />
+    <select id="inType" class="input-box">
+      <option value="ಸಾಂಪ್ರದಾಯಿಕ ದೋಣಿ (Canoe)">ಸಾಂಪ್ರದಾಯಿಕ ದೋಣಿ (Canoe)</option>
+      <option value="Motorized Craft (OBM)">Motorized Craft (OBM)</option>
+      <option value="Mechanized Trawler">Mechanized Trawler</option>
+      <option value="Purse Seiner">Purse Seiner</option>
+      <option value="Gillnetter">Gillnetter</option>
+    </select>
+    <button class="btn-blue" onclick="saveProfileEdit()" style="margin-bottom:0">Save Changes</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const KN_NAMES = {
+  'Karwar':'ಕಾರವಾರ','Kundapura':'ಕುಂದಾಪುರ','Kumta':'ಕುಮಟಾ','Ankola':'ಅಂಕೋಲಾ',
+  'Someshwara':'ಸೋಮೇಶ್ವರ','Bhatkal Deep Sea':'ಭಟ್ಕಳ ಆಳಸಮುದ್ರ','Malpe Offshore':'ಮಲ್ಪೆ ಕಡಲಾಚೆ',
+  'Maravanthe':'ಮರವಂತೆ','Baindur':'ಬೈಂದೂರು','Kundapura Coast':'ಕುಂದಾಪುರ ತೀರ',
+  'Gangolli':'ಗಂಗೊಳ್ಳಿ','Shiroor':'ಶಿರೂರು','Gokarna':'ಗೋಕರ್ಣ',
+  'Mangalore Deep Sea':'ಮಂಗಳೂರು ಆಳಸಮುದ್ರ','Surathkal':'ಸುರತ್ಕಲ್','Honnavar':'ಹೊನ್ನಾವರ',
+  'Belekeri':'ಬೇಲೇಕೇರಿ','Malpe':'ಮಲ್ಪೆ','Bhatkal Offshore':'ಭಟ್ಕಳ ಕಡಲಾಚೆ',
+  'Murudeshwar':'ಮುರುಡೇಶ್ವರ','Netrani Deep Sea':'ನೇತ್ರಾಣಿ ಆಳಸಮುದ್ರ','Kaup':'ಕಾಪು',
+  'Ullal Offshore':'ಉಳ್ಳಾಲ ಕಡಲಾಚೆ','Manki':'ಮಂಕಿ','Mangalore':'ಮಂಗಳೂರು'
+};
+const PORT_COORDS = {
+  KARN_001:[14.8055,74.1465],KARN_002:[13.6395,74.7200],KARN_003:[14.4285,74.3760],
+  KARN_004:[14.7085,74.2940],KARN_005:[12.7980,74.8810],KARN_006:[13.9785,74.5670],
+  KARN_007:[13.3485,74.7265],KARN_008:[13.7085,74.6715],KARN_009:[13.8560,74.6305],
+  KARN_010:[13.6270,74.7100],KARN_011:[13.6385,74.7135],KARN_012:[13.9350,74.6050],
+  KARN_013:[14.5360,74.3410],KARN_014:[12.8610,74.8610],KARN_015:[13.0080,74.8200],
+  KARN_016:[14.2820,74.4690],KARN_017:[14.7120,74.2970],KARN_018:[13.3485,74.7265],
+  KARN_019:[13.9785,74.5670],KARN_020:[14.0950,74.5090],KARN_021:[14.0950,74.5090],
+  KARN_022:[13.2240,74.7640],KARN_023:[12.8080,74.8780],KARN_024:[14.1850,74.5010],
+  KARN_025:[12.8610,74.8610]
+};
+const I18N = {
+  kn: {
+    wind:'ಗಾಳಿ',waves:'ಅಲೆಗಳು',risk:'ಸಮುದ್ರ ಅಪಾಯ',sst:'ಕಡಲ ತಾಪಮಾನ',chl:'ಕ್ಲೋರೋಫಿಲ್',
+    today_adv:'ಇಂದಿನ ಸಲಹೆ',view_all:'ಎಲ್ಲವನ್ನೂ ನೋಡಿ →',pfz_banner:'ಮೀನುಗಾರಿಕೆಗೆ ಯೋಗ್ಯ ವಲಯ',
+    view_map:'ನಕ್ಷೆಯಲ್ಲಿ ವೀಕ್ಷಿಸಿ',facilities:'ಸೌಲಭ್ಯಗಳು',qa_sos:'ತುರ್ತು ಸಹಾಯ (SOS)',
+    qa_sos_sub:'ಸಹಾಯಕ್ಕೆ ಕರೆ ಮಾಡಿ',qa_ports:'ಬಂದರು ಸ್ಥಿತಿ',qa_ports_sub:'ಎಲ್ಲಾ ಬಂದರುಗಳ ಗಾಳಿ, ಅಲೆ',
+    qa_catch:'ಮೀನಿನ ಲೆಕ್ಕ',qa_catch_sub:'ಇಂದಿನ ಮೀನು ಬರೆಯಿರಿ',qa_gear:'ಸಾಮಗ್ರಿ ತಪಾಸಣೆ',
+    qa_gear_sub:'ಹೊರಡುವ ಮುನ್ನ ಪರಿಶೀಲಿಸಿ',tab_home:'ಮುಖಪುಟ',tab_map:'ನಕ್ಷೆ',
+    tab_alerts:'ಎಚ್ಚರಿಕೆಗಳು',tab_voice:'ಧ್ವನಿ',tab_profile:'ಪ್ರೊಫೈಲ್',
+    map_title:'ಮೀನುಗಾರಿಕೆ ನಕ್ಷೆ',from:'ಇಂದ:',fish_zones:'ಮೀನು ವಲಯ',sea_risk:'ಸಮುದ್ರ ಅಪಾಯ',
+    distance:'ದೂರ',est_time:'ಸಮಯ (ಅಂದಾಜು)',est_diesel:'ಡೀಸೆಲ್ (ಅಂದಾಜು)',
+    show_sea_route:'ಸಮುದ್ರ ಮಾರ್ಗ ತೋರಿಸಿ >',start_nav:'ಆರಂಭಿಸಿ - ನನ್ನ ದೋಣಿ ಹಿಂಬಾಲಿಸಿ',
+    alerts_title:'ಎಚ್ಚರಿಕೆಗಳು & ಪ್ರಕಟಣೆಗಳು',voice_title:'ಮತ್ಸ್ಯಮಿತ್ರ ಧ್ವನಿ ಸಹಾಯಕ',
+    voice_sub:'ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಸಮುದ್ರದ ಬಗ್ಗೆ ಕೇಳಿ',choose_coastal:'ನಿಮ್ಮ ಕರಾವಳಿ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ',
+    try_asking:'ಹೀಗೆ ಕೇಳಿ',prof_title:'ಪ್ರೊಫೈಲ್ & ದೋಣಿ ಮಾಹಿತಿ',
+    prof_trips:'ದಾಖಲಾದ ಪ್ರಯಾಣ',prof_kg:'ದಾಖಲಾದ ಮೀನು (ಕೆಜಿ)',vessel_info:'ದೋಣಿಯ ವಿವರಗಳು',
+    port_area:'ಸ್ಥಳ ಮತ್ತು ಬಂದರು',close:'ಮುಚ್ಚಿ'
+  },
+  en: {
+    wind:'Wind',waves:'Waves',risk:'Marine Risk',sst:'Sea Temp',chl:'Chlorophyll',
+    today_adv:"Today's Advisory",view_all:'View All →',pfz_banner:'Potential Fishing Zone',
+    view_map:'View on Map',facilities:'Quick Facilities',qa_sos:'Emergency SOS',
+    qa_sos_sub:'Tap for Distress Call',qa_ports:'Port Conditions',qa_ports_sub:'Wind & wave across harbors',
+    qa_catch:'Catch Logbook',qa_catch_sub:"Record today's catch",qa_gear:'Gear Checklist',
+    qa_gear_sub:'Check before departure',tab_home:'Home',tab_map:'Map',
+    tab_alerts:'Alerts',tab_voice:'Voice',tab_profile:'Profile',
+    map_title:'Fishing Map',from:'From:',fish_zones:'Fishing Zones',sea_risk:'Marine Risk',
+    distance:'Distance',est_time:'Est. Time',est_diesel:'Est. Diesel',
+    show_sea_route:'View Sea Route >',start_nav:'Start — Track My Boat',
+    alerts_title:'Alerts & Bulletins',voice_title:'MatsyaMitra Voice Assistant',
+    voice_sub:'Ask about sea conditions in Kannada or English',choose_coastal:'Choose your coastal location',
+    try_asking:'Try asking',prof_title:'Profile & Vessel Info',
+    prof_trips:'Logged Trips',prof_kg:'Logged Catch (kg)',vessel_info:'Vessel Details',
+    port_area:'Location & Home Port',close:'Close'
+  }
+};
+
+let lang = 'kn';
+let stations = [];
+let advisories = [];
+let allAlerts = [];
+let selectedId = 'KARN_002';
+let mapMode = 'zones';
+let useImagery = true;
+let leafletMap, imgLayer, oceanLayer, refLayer, zonesLayer, routeLayer;
+let rankedZones = [];
+let selectedZoneIdx = 0;
+let gnaniReady = false;
+let mediaRecorder = null;
+let audioChunks = [];
+let currentAlertDetail = null;
+
+function cityName(s) {
+  if (!s) return '';
+  return lang === 'kn' ? (KN_NAMES[s.city_name] || s.city_name) : s.city_name;
+}
+
+function updateHeroSky() {
+  const h = new Date().getHours() + new Date().getMinutes()/60;
+  const wrap = document.getElementById('heroWrap');
+  wrap.classList.remove('hero-sky-dawn','hero-sky-day','hero-sky-dusk','hero-sky-night');
+  let phase = 'day';
+  if (h >= 5 && h < 7.5) phase = 'dawn';
+  else if (h >= 7.5 && h < 16.5) phase = 'day';
+  else if (h >= 16.5 && h < 19) phase = 'dusk';
+  else phase = 'night';
+  wrap.classList.add('hero-sky-' + phase);
+
+  const prof = loadProfile();
+  const greetEl = document.getElementById('greetingText');
+  const subEl = document.getElementById('greetingSub');
+  if (lang === 'kn') {
+    const g = h < 12 ? 'ಶುಭ ಬೆಳಗ್ಗೆ' : h < 16.5 ? 'ಶುಭ ಮಧ್ಯಾಹ್ನ' : 'ಶುಭ ಸಂಜೆ';
+    greetEl.innerHTML = `${g},<br/>${prof.name}!`;
+    subEl.textContent = 'ಇಂದು ಸಮುದ್ರಕ್ಕಿಳಿಯುವ ಮುನ್ನ ಕಡಲಿನ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ.';
+  } else {
+    const g = h < 12 ? 'Good Morning' : h < 16.5 ? 'Good Afternoon' : 'Good Evening';
+    greetEl.innerHTML = `${g},<br/>${prof.name}!`;
+    subEl.textContent = 'Check sea conditions before venturing out today.';
+  }
+}
+
+function setLang(newLang) {
+  lang = newLang;
+  document.getElementById('btnKn').className = lang === 'kn' ? 'active' : '';
+  document.getElementById('btnEn').className = lang === 'en' ? 'active' : '';
+  document.getElementById('chkKn').className = lang === 'kn' ? 'mdi mdi-check-circle' : 'mdi mdi-circle-outline';
+  document.getElementById('chkKn').style.color = lang === 'kn' ? 'var(--primary)' : 'var(--muted)';
+  document.getElementById('chkEn').className = lang === 'en' ? 'mdi mdi-check-circle' : 'mdi mdi-circle-outline';
+  document.getElementById('chkEn').style.color = lang === 'en' ? 'var(--primary)' : 'var(--muted)';
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[lang][k]) el.textContent = I18N[lang][k];
+  });
+  updateHeroSky();
+  renderCurrentStation();
+  renderVoiceLocations();
+  renderAlerts(document.querySelector('.filter-chip.active')?.getAttribute('data-flt') || 'all');
+}
+function toggleLang() { setLang(lang === 'kn' ? 'en' : 'kn'); }
+
+function switchTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'map') {
+    setTimeout(() => { leafletMap.invalidateSize(); renderMapZones(); }, 80);
+  }
+}
+
+async function checkSystemHealth() {
+  try {
+    const [h, v] = await Promise.all([
+      fetch('/api/v1/health').then(r => r.json()),
+      fetch('/api/v1/voice/health').then(r => r.json())
+    ]);
+    document.getElementById('sysDbBadge').textContent = `● DB: ${h.database_status} (${h.database_type || 'local'})`;
+    gnaniReady = !!v.gnani_configured;
+    document.getElementById('sysVoiceBadge').textContent = gnaniReady ? 'Gnani Voice: Active' : 'Gnani Key Not Set (Text Mode)';
+  } catch (e) {}
+}
+
+async function refreshAllData() {
+  try {
+    const [stRes, advRes] = await Promise.all([
+      fetch('/api/v1/current-state'),
+      fetch('/api/v1/advisories')
+    ]);
+    stations = await stRes.json();
+    advisories = await advRes.json();
+    renderCurrentStation();
+    renderVoiceLocations();
+    renderPortSelector();
+    renderMapZones();
+    loadAlerts();
+  } catch (e) { console.error(e); }
+}
+
+function renderCurrentStation() {
+  const s = stations.find(x => x.location_id === selectedId) || stations[0];
+  if (!s) return;
+  selectedId = s.location_id;
+  const cname = cityName(s);
+  document.getElementById('homePortName').textContent = cname;
+  document.getElementById('mapPortLabel').textContent = cname;
+  document.getElementById('voicePortLabel').textContent = cname;
+  document.getElementById('profHomePort').textContent = cname;
+
+  const r = s.risk || {};
+  const p = s.pfz || {};
+  const score = r.score ?? 0;
+
+  const banner = document.getElementById('safetyBanner');
+  banner.className = 'safety-banner' + (score >= 6 ? ' danger' : score >= 3.5 ? ' caution' : '');
+  document.getElementById('safetyIcon').className = 'mdi ' + (score >= 6 ? 'mdi-alert' : score >= 3.5 ? 'mdi-alert-outline' : 'mdi-check');
+  document.getElementById('safetyTitle').textContent = lang === 'kn'
+    ? (score >= 6 ? 'ಸಮುದ್ರಕ್ಕೆ ಅಪಾಯಕಾರಿ' : score >= 3.5 ? 'ಎಚ್ಚರಿಕೆಯಿಂದಿರಿ' : 'ಮೀನುಗಾರಿಕೆಗೆ ಸುರಕ್ಷಿತ')
+    : (score >= 6 ? 'Unsafe / Rough Sea' : score >= 3.5 ? 'Moderate Caution' : 'Safe to Fish');
+  document.getElementById('safetySub').textContent = lang === 'kn'
+    ? (score >= 6 ? 'ಹೆಚ್ಚಿನ ಗಾಳಿ & ಅಲೆ' : score >= 3.5 ? 'ಸಾಧಾರಣ ಅಲೆಗಳು' : 'ತಿಳಿ & ಶಾಂತ ವಾತಾವರಣ')
+    : (r.category || 'Calm Sea Conditions');
+
+  const ageMin = r.age_hours != null ? Math.max(1, Math.round(r.age_hours * 60)) : 5;
+  document.getElementById('updatedAgoText').textContent = lang === 'kn'
+    ? `((•)) ${ageMin} ನಿಮಿಷ ಹಿಂದೆ ನವೀಕರಿಸಲಾಗಿದೆ`
+    : `((•)) Updated ${ageMin} min ago`;
+
+  document.getElementById('valWind').textContent = r.wind_speed != null ? `${Math.round(r.wind_speed)} km/h` : '--';
+  document.getElementById('valWaves').textContent = r.wave_height != null ? `${r.wave_height.toFixed(1)} m` : '--';
+  document.getElementById('valRisk').textContent = r.score != null ? `${r.score.toFixed(1)} / 10` : '--';
+  document.getElementById('valSst').textContent = p.sst != null ? `${p.sst.toFixed(1)} °C` : '--';
+  document.getElementById('valChl').textContent = p.chlorophyll != null ? `${p.chlorophyll.toFixed(2)} mg/m³` : '--';
+  document.getElementById('satFooter').textContent = `ಉಪಗ್ರಹ ಮಾಹಿತಿ: ${p.observation_date || 'Open-Meteo Live'}`;
+
+  computeRankedZones(s);
+  if (rankedZones.length > 0) {
+    const z0 = rankedZones[0];
+    document.getElementById('homeBestZoneName').textContent = lang === 'kn'
+      ? `${z0.knName} ಸಮೀಪ ಮೀನು ವಲಯ`
+      : `Fishing Zone near ${z0.name}`;
+    document.getElementById('homeBestZoneMeta').textContent =
+      `${cname}ದಿಂದ ${Math.round(z0.km)} ಕಿ.ಮೀ • ${z0.depth} ಮೀ ಆಳ • ${z0.source}`;
+  }
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function computeRankedZones(portStation) {
+  const pCoord = PORT_COORDS[portStation.location_id] || [portStation.latitude, portStation.longitude];
+  let candidates = [];
+  if (advisories && advisories.length > 0) {
+    candidates = advisories.map(a => {
+      const km = haversineKm(pCoord[0], pCoord[1], a.latitude, a.longitude);
+      return {
+        name: `${a.landing_center} Fishing Ground`,
+        knName: KN_NAMES[a.landing_center] || a.landing_center,
+        lat: a.latitude, lon: a.longitude,
+        km, nm: km / 1.852, depth: Math.round(a.depth_m || 24),
+        score: Math.min(95, Math.max(60, Math.round(85 - km * 0.25))),
+        source: `INCOIS ಬುಲೆಟಿನ್ ${a.advisory_date}`,
+        polygon: [
+          [a.latitude+0.08, a.longitude-0.08],
+          [a.latitude+0.10, a.longitude+0.02],
+          [a.latitude-0.06, a.longitude+0.06],
+          [a.latitude-0.08, a.longitude-0.05]
+        ]
+      };
+    });
+  } else {
+    candidates = stations.map(st => {
+      const km = haversineKm(pCoord[0], pCoord[1], st.latitude, st.longitude);
+      return {
+        name: `${st.city_name} Fishing Ground`,
+        knName: KN_NAMES[st.city_name] || st.city_name,
+        lat: st.latitude, lon: st.longitude,
+        km: Math.max(12, km), nm: Math.max(6.5, km / 1.852), depth: 26,
+        score: Math.round(st.pfz?.score ?? 72),
+        source: `Open-Meteo / PFZ Model`,
+        polygon: [
+          [st.latitude+0.07, st.longitude-0.07],
+          [st.latitude+0.09, st.longitude+0.02],
+          [st.latitude-0.06, st.longitude+0.05],
+          [st.latitude-0.07, st.longitude-0.04]
+        ]
+      };
+    });
+  }
+  candidates.sort((a,b) => a.nm - b.nm);
+  rankedZones = candidates.slice(0, 6);
+  selectedZoneIdx = 0;
+}
+
+function initLeaflet() {
+  leafletMap = L.map('leafletMap', { zoomControl: false }).setView([13.65, 74.2], 9);
+  imgLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Esri World Imagery', maxZoom: 15
+  }).addTo(leafletMap);
+  oceanLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Esri World Ocean', maxZoom: 12
+  });
+  refLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 12 });
+  zonesLayer = L.layerGroup().addTo(leafletMap);
+  routeLayer = L.layerGroup().addTo(leafletMap);
+}
+
+function toggleMapLayer() {
+  useImagery = !useImagery;
+  if (useImagery) {
+    leafletMap.removeLayer(oceanLayer); leafletMap.removeLayer(refLayer);
+    imgLayer.addTo(leafletMap);
+  } else {
+    leafletMap.removeLayer(imgLayer);
+    oceanLayer.addTo(leafletMap); refLayer.addTo(leafletMap);
+  }
+}
+
+function setMapMode(m) {
+  mapMode = m;
+  document.getElementById('modeZoneBtn').className = m === 'zones' ? 'active' : '';
+  document.getElementById('modeRiskBtn').className = m === 'risk' ? 'active' : '';
+  renderMapZones();
+}
+
+function focusPortOnMap() {
+  const s = stations.find(x => x.location_id === selectedId);
+  if (!s) return;
+  const p = PORT_COORDS[s.location_id] || [s.latitude, s.longitude];
+  leafletMap.setView(p, 10);
+}
+
+function renderMapZones() {
+  if (!leafletMap || !stations.length) return;
+  zonesLayer.clearLayers();
+  const s = stations.find(x => x.location_id === selectedId) || stations[0];
+  const pCoord = PORT_COORDS[s.location_id] || [s.latitude, s.longitude];
+
+  // Anchor badge for port
+  const portIcon = L.divIcon({
+    className: '',
+    html: `<div style="background:#0A2540;color:#fff;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);">⚓ ${s.city_name}</div>`
+  });
+  L.marker(pCoord, { icon: portIcon }).addTo(zonesLayer);
+
+  if (mapMode === 'zones') {
+    rankedZones.forEach((z, idx) => {
+      const isSel = idx === selectedZoneIdx;
+      L.polygon(z.polygon, {
+        color: isSel ? '#F59E0B' : '#0FA688',
+        weight: isSel ? 2.5 : 1.5,
+        fillColor: '#0FA688',
+        fillOpacity: isSel ? 0.35 : 0.2
+      }).addTo(zonesLayer).on('click', () => { selectedZoneIdx = idx; renderMapZones(); });
+
+      const badge = L.divIcon({
+        className: '',
+        html: `<div style="width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid ${isSel?'#D97706':idx<2?'#0FA688':'#0284C7'};display:grid;place-items:center;font-weight:800;font-size:12px;color:#0A2540;box-shadow:0 2px 6px rgba(0,0,0,0.3);">${idx+1}</div>`
       });
-    }
+      L.marker([z.lat, z.lon], { icon: badge }).addTo(zonesLayer).on('click', () => { selectedZoneIdx = idx; renderMapZones(); });
+    });
+  } else {
+    stations.forEach(st => {
+      const sc = st.risk?.score ?? 0;
+      const col = sc >= 6 ? '#E53935' : sc >= 3.5 ? '#F59E0B' : '#0FA688';
+      L.circleMarker([st.latitude, st.longitude], {
+        radius: 10, color: '#fff', weight: 2, fillColor: col, fillOpacity: 0.85
+      }).bindPopup(`<b>${cityName(st)}</b><br>Risk: ${sc.toFixed(1)}/10`).addTo(zonesLayer);
+    });
+  }
 
-    function initMap() {
-      map = L.map('map').setView([13.65, 74.05], 8);
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles © Esri — World Ocean Base',
-        maxZoom: 13
-      }).addTo(map);
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 13
-      }).addTo(map);
-      markersLayer = L.layerGroup().addTo(map);
-      routeLayer = L.layerGroup().addTo(map);
-    }
+  document.getElementById('bestZonesHeading').textContent = lang === 'kn'
+    ? `${cityName(s)}ದಿಂದ ಉತ್ತಮ ವಲಯಗಳು`
+    : `Best Fishing Zones from ${cityName(s)}`;
 
-    async function checkHealth() {
+  const strip = document.getElementById('zoneStrip');
+  strip.innerHTML = '';
+  rankedZones.slice(0, 5).forEach((z, idx) => {
+    const div = document.createElement('div');
+    div.className = 'zone-pill' + (idx === selectedZoneIdx ? ' active' : '');
+    div.innerHTML = `<span class="zone-tag">★ ${lang==='kn'?'ಉತ್ತಮ':'Best'}</span><div style="font-size:0.84rem;font-weight:800;">${idx+1}. ${lang==='kn'?'ವಲಯ':'Zone'} ${idx+1}</div><div style="font-size:0.7rem;color:var(--text-sec);">${z.nm.toFixed(0)} NM • ${z.source.split(' ')[0]}</div>`;
+    div.onclick = () => { selectedZoneIdx = idx; renderMapZones(); };
+    strip.appendChild(div);
+  });
+
+  const sel = rankedZones[selectedZoneIdx];
+  if (sel) {
+    document.getElementById('selZoneTitle').textContent = sel.name;
+    document.getElementById('selZoneMeta').textContent = `${sel.source} • ${sel.depth} ಮೀ ಆಳ`;
+    document.getElementById('selZoneScore').textContent = `ಉಪಗ್ರಹ ಅಂಕ ${sel.score}%`;
+    const mins = Math.round((sel.nm / 10.5) * 60);
+    const hrs = Math.floor(mins / 60), rem = mins % 60;
+    document.getElementById('zDist').textContent = `${sel.nm.toFixed(1)} NM`;
+    document.getElementById('zTime').textContent = `~${hrs}h ${String(rem).padStart(2,'0')}m`;
+    const diesel = Math.round(sel.nm * 1.45 + 3);
+    document.getElementById('zFuel').textContent = `~${diesel} L`;
+  }
+}
+
+function enterNavMode() {
+  const s = stations.find(x => x.location_id === selectedId);
+  const z = rankedZones[selectedZoneIdx];
+  if (!s || !z) return;
+  const p0 = PORT_COORDS[s.location_id] || [s.latitude, s.longitude];
+  const p1 = [p0[0], p0[1] - 0.03]; // Leg 1 Harbor channel
+  const p2 = [p0[0] + (z.lat - p0[0])*0.25, p0[1] - 0.08]; // Leg 2 Coastal shoal clearance
+  const p3 = [z.lat, z.lon]; // Leg 3 Deepwater transit
+  const p4 = [z.lat - 0.02, z.lon - 0.02]; // Leg 4 Frontal sweep
+
+  routeLayer.clearLayers();
+  L.polyline([p0, p1, p2, p3, p4], { color: '#FFFFFF', weight: 6, opacity: 0.9 }).addTo(routeLayer);
+  L.polyline([p0, p1, p2, p3, p4], { color: '#0284C7', weight: 4, dashArray: '8, 8' }).addTo(routeLayer);
+
+  const zBadge = L.divIcon({
+    className: '',
+    html: `<div style="background:#DC2626;color:#fff;padding:5px 10px;border-radius:10px;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.35);">🎣 ${z.name}</div>`
+  });
+  L.marker(p3, { icon: zBadge }).addTo(routeLayer);
+  leafletMap.fitBounds(L.latLngBounds([p0, p1, p2, p3, p4]), { padding: [40, 40] });
+
+  document.getElementById('mapModePill').style.display = 'none';
+  document.getElementById('navBanner').classList.add('active');
+  document.getElementById('navBannerText').textContent = `🟢 ${s.city_name} → 🔴 ${z.name}`;
+  document.getElementById('mapBrowseSheet').style.display = 'none';
+  document.getElementById('mapNavSheet').style.display = 'block';
+
+  const distNm = z.nm * 1.15;
+  const mins = Math.round((distNm / 10.5) * 60);
+  const diesel = Math.round(distNm * 1.35 + 4);
+  document.getElementById('navDist').textContent = `${distNm.toFixed(1)} NM`;
+  document.getElementById('navDistKm').textContent = `${Math.round(distNm * 1.852)} km`;
+  document.getElementById('navTime').textContent = `~${Math.floor(mins/60)}h ${String(mins%60).padStart(2,'0')}m`;
+  document.getElementById('navFuel').textContent = `~${diesel} L`;
+  document.getElementById('navCost').textContent = `~₹${Math.round(diesel * 88.5).toLocaleString('en-IN')}`;
+  document.getElementById('navTargetTitle').textContent = z.name;
+  document.getElementById('navTargetSub').textContent = `${z.source} • ${z.depth} ಮೀ ಆಳ`;
+
+  document.getElementById('legList').innerHTML = `
+    <div class="leg-item"><b>Leg 1:</b> Harbor Berth Exit (${s.city_name} Bunder Channel)</div>
+    <div class="leg-item"><b>Leg 2:</b> 15m Contour Shoal &amp; Surf Avoidance Corridor</div>
+    <div class="leg-item"><b>Leg 3:</b> Deepwater Rhumb Transit → ${z.lat.toFixed(3)}°N, ${z.lon.toFixed(3)}°E</div>
+    <div class="leg-item"><b>Leg 4:</b> Thermal Front Parallel Trawl Sweep Pattern</div>`;
+}
+
+function exitNavMode() {
+  routeLayer.clearLayers();
+  document.getElementById('mapModePill').style.display = 'flex';
+  document.getElementById('navBanner').classList.remove('active');
+  document.getElementById('mapNavSheet').style.display = 'none';
+  document.getElementById('mapBrowseSheet').style.display = 'block';
+}
+function toggleLegs() { document.getElementById('legList').classList.toggle('open'); }
+
+/* Alerts */
+async function loadAlerts() {
+  try {
+    const res = await fetch('/api/v1/alerts');
+    allAlerts = await res.json();
+    const advCnt = allAlerts.filter(a => a.category === 'advisory').length;
+    const wCnt = allAlerts.filter(a => a.category === 'weather').length;
+    document.getElementById('alertsCountSub').textContent = `• ಲೈವ್ ಸಂಪರ್ಕದಲ್ಲಿದೆ • ${allAlerts.length}`;
+    document.getElementById('fltAll').textContent = `ಎಲ್ಲವೂ (${allAlerts.length})`;
+    document.getElementById('fltAdv').textContent = `ಮೀನುಗಾರಿಕೆ ಮಾಹಿತಿ (${advCnt})`;
+    document.getElementById('fltWeather').textContent = `ಹವಾಮಾನ (${wCnt})`;
+    renderAlerts('all');
+  } catch (e) {}
+}
+
+function filterAlerts(cat, btn) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderAlerts(cat);
+}
+
+function renderAlerts(cat) {
+  const list = document.getElementById('alertsList');
+  const filtered = cat === 'all' ? allAlerts : allAlerts.filter(a => a.category === cat);
+  if (!filtered.length) {
+    list.innerHTML = `<div class="card" style="margin:0 16px;text-align:center;color:var(--text-sec);">ಸದ್ಯ ಯಾವುದೇ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ (No alerts in this category)</div>`;
+    return;
+  }
+  list.innerHTML = '';
+  filtered.slice(0, 35).forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'alert-card';
+    const knCity = KN_NAMES[a.city_name] || a.city_name || '';
+    const title = a.kind === 'pfz' && lang === 'kn' ? `ಮೀನುಗಾರಿಕೆ ವಲಯ: ${knCity}` : a.title;
+    const body = a.kind === 'pfz' && lang === 'kn'
+      ? `INCOIS ಪ್ರಕಟಣೆ: ${knCity} ಸಮೀಪ ಮೀನು ಸಿಗುವ ಸಾಧ್ಯತೆಯ ವಲಯ. ದೂರ ${(a.distance_km||0).toFixed(1)} ಕಿ.ಮೀ, ದಿಕ್ಕು ${Math.round(a.bearing_degrees||0)}°, ಆಳ ${Math.round(a.depth_m||25)} ಮೀ.`
+      : a.body;
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="background:var(--ocean-soft);color:var(--ocean);padding:3px 9px;border-radius:999px;font-size:0.68rem;font-weight:800;">${a.kind==='pfz'?'ಮೀನು ವಲಯ':a.badge_label}</span>
+        <span style="font-size:0.72rem;color:var(--muted)">${a.timestamp}</span>
+      </div>
+      <div style="font-weight:800;font-size:0.95rem;margin-bottom:4px;">${title}</div>
+      <div style="font-size:0.8rem;color:var(--text-sec);line-height:1.4;">${body}</div>
+      <div style="margin-top:8px;font-size:0.74rem;font-weight:700;color:var(--navy);">🛡️ ${a.source}</div>`;
+    div.onclick = () => openAlertDetail(a, title, body);
+    list.appendChild(div);
+  });
+}
+
+function openAlertDetail(a, titleKn, bodyKn) {
+  currentAlertDetail = { ...a, titleKn, bodyKn };
+  document.getElementById('adBadge').textContent = a.source;
+  document.getElementById('adTitle').textContent = titleKn;
+  document.getElementById('adDist').textContent = `${(a.distance_km || 0).toFixed(1)} km`;
+  document.getElementById('adBear').textContent = `${Math.round(a.bearing_degrees || 0)}°`;
+  document.getElementById('adDepth').textContent = `${Math.round(a.depth_m || 25)} m`;
+  document.getElementById('adBodyEn').textContent = a.body;
+  document.getElementById('adBodyKn').textContent = bodyKn;
+  document.getElementById('adAudio').style.display = 'none';
+  document.getElementById('adAudioNote').textContent = '';
+  document.getElementById('modal-alert-detail').classList.add('open');
+}
+
+async function speakAlertDetail() {
+  if (!currentAlertDetail) return;
+  const note = document.getElementById('adAudioNote');
+  const audio = document.getElementById('adAudio');
+  note.textContent = 'Generating Kannada speech...';
+  try {
+    const res = await fetch('/api/v1/voice/speak', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: currentAlertDetail.bodyKn })
+    });
+    const d = await res.json();
+    if (d.audio_url) {
+      audio.src = d.audio_url; audio.style.display = 'block'; audio.play().catch(()=>{});
+      note.textContent = 'Gnani Timbre TTS playing.';
+    } else {
+      note.textContent = d.audio_error || 'Voice key not set — showing Kannada text above.';
+    }
+  } catch (e) { note.textContent = 'Speech unavailable: ' + e.message; }
+}
+
+/* Voice Assistant */
+function renderVoiceLocations() {
+  const strip = document.getElementById('voiceLocStrip');
+  strip.innerHTML = '';
+  stations.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'loc-chip' + (s.location_id === selectedId ? ' active' : '');
+    btn.textContent = cityName(s);
+    btn.onclick = () => { selectedId = s.location_id; renderCurrentStation(); renderVoiceLocations(); };
+    strip.appendChild(btn);
+  });
+}
+
+async function toggleMicRecording() {
+  const btn = document.getElementById('micBtn');
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    btn.classList.remove('recording');
+    document.getElementById('micPromptTitle').textContent = 'ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...';
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(audioChunks, { type: 'audio/wav' });
+      const fd = new FormData();
+      fd.append('audio', blob, 'recording.wav');
+      fd.append('location_id', selectedId);
+      fd.append('language_hint', lang === 'kn' ? 'kn-IN' : 'en-IN');
+      document.getElementById('voiceAnswerCard').style.display = 'block';
+      document.getElementById('voiceAnswerText').textContent = 'Processing voice audio...';
       try {
-        const [hRes, vRes] = await Promise.all([
-          fetch('/api/v1/health'),
-          fetch('/api/v1/voice/health')
-        ]);
-        const h = await hRes.json();
-        const v = await vRes.json();
-        document.getElementById('dbStatusText').textContent = `DB: ${h.database_status} (${h.database_type || 'local'})`;
-        document.getElementById('dbDot').className = h.database_status === 'connected' ? 'dot' : 'dot warn';
-        if (v.gnani_configured) {
-          document.getElementById('voiceKeyStatus').textContent = 'Gnani Voice: Active';
-          document.getElementById('voiceDot').className = 'dot';
-        } else {
-          document.getElementById('voiceKeyStatus').textContent = 'Gnani Key Not Set (Text Mode)';
-          document.getElementById('voiceDot').className = 'dot warn';
-        }
-      } catch (e) {
-        document.getElementById('dbStatusText').textContent = 'Backend Connecting...';
-      }
-    }
-
-    async function loadStations() {
-      try {
-        const res = await fetch('/api/v1/current-state');
-        allStations = await res.json();
-        const select = document.getElementById('stationSelect');
-        select.innerHTML = '';
-        markersLayer.clearLayers();
-
-        allStations.forEach((st, idx) => {
-          const opt = document.createElement('option');
-          opt.value = st.location_id;
-          opt.textContent = `${st.city_name} (${st.location_id})`;
-          select.appendChild(opt);
-
-          const riskScore = st.risk?.score ?? 0;
-          const color = riskScore >= 6 ? '#DC2626' : riskScore >= 3.5 ? '#D97706' : '#16A34A';
-          const marker = L.circleMarker([st.latitude, st.longitude], {
-            radius: 7, fillColor: color, color: '#fff', weight: 2, fillOpacity: 0.9
-          }).bindPopup(`<b>${st.city_name}</b><br>Risk: ${riskScore.toFixed(1)}/10<br>PFZ: ${st.pfz?.score?.toFixed(0) ?? '--'}/100`);
-          marker.on('click', () => {
-            select.value = st.location_id;
-            onStationChange();
-          });
-          marker.addTo(markersLayer);
-        });
-
-        if (allStations.length > 0) {
-          // Default to Bhatkal Offshore or Karwar
-          const preferred = allStations.find(s => s.location_id === 'KARN_019') || allStations[0];
-          select.value = preferred.location_id;
-          onStationChange();
-        }
-      } catch (e) {
-        document.getElementById('lastUpdatedNote').textContent = 'Waiting for initial database sync... Click Refresh in 3s.';
-      }
-    }
-
-    function onStationChange() {
-      const id = document.getElementById('stationSelect').value;
-      currentStation = allStations.find(s => s.location_id === id);
-      if (!currentStation) return;
-
-      document.getElementById('coordsBadge').textContent =
-        `${currentStation.latitude.toFixed(3)}°N, ${currentStation.longitude.toFixed(3)}°E`;
-
-      const r = currentStation.risk;
-      const p = currentStation.pfz;
-
-      document.getElementById('valWind').textContent = r?.wind_speed != null ? `${r.wind_speed.toFixed(1)}` : 'Syncing...';
-      document.getElementById('valWave').textContent = r?.wave_height != null ? `${r.wave_height.toFixed(2)}` : 'Syncing...';
-      document.getElementById('valRisk').textContent = r?.score != null ? `${r.score.toFixed(1)} / 10` : '--';
-
-      const badge = document.getElementById('safetyBadge');
-      const cat = (r?.category || 'PENDING').toUpperCase();
-      badge.textContent = cat;
-      badge.className = 'badge ' + (r?.score >= 6 ? 'badge-high' : r?.score >= 3.5 ? 'badge-mod' : 'badge-safe');
-
-      document.getElementById('valSst').textContent = p?.sst != null ? `${p.sst.toFixed(1)}°C` : '--';
-      document.getElementById('valChl').textContent = p?.chlorophyll != null ? `${p.chlorophyll.toFixed(2)}` : '--';
-      document.getElementById('valPfz').textContent = p?.score != null ? `${p.score.toFixed(0)} / 100` : '--';
-      document.getElementById('pfzFreshness').textContent = p ? `${p.status} (${p.source || 'open-meteo'})` : 'Pending';
-
-      document.getElementById('lastUpdatedNote').textContent =
-        `Risk Status: ${r?.status || 'SYNCING'} • Source: ${r?.source || 'open-meteo'} • Updated: ${r?.observation_timestamp ? new Date(r.observation_timestamp).toLocaleString() : 'Initializing...'}`;
-
-      drawTacticalRoute();
-    }
-
-    function haversineNm(lat1, lon1, lat2, lon2) {
-      const R = 3440.065; // nautical miles
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function drawTacticalRoute() {
-      if (!currentStation || !allStations.length) return;
-      routeLayer.clearLayers();
-
-      // Port-centric multi-objective utility: score * 0.45 + distance_norm * 0.55
-      let bestTarget = currentStation;
-      let bestUtility = -1;
-      allStations.forEach(cand => {
-        const dist = haversineNm(currentStation.latitude, currentStation.longitude, cand.latitude, cand.longitude);
-        if (dist > 60) return;
-        const pfzNorm = (cand.pfz?.score ?? 50) / 100;
-        const distNorm = Math.max(0, 1 - dist / 60);
-        const utility = 0.55 * distNorm + 0.45 * pfzNorm;
-        if (utility > bestUtility && cand.location_id !== currentStation.location_id) {
-          bestUtility = utility;
-          bestTarget = cand;
-        }
-      });
-
-      const p0 = [currentStation.latitude, currentStation.longitude];
-      const p1 = [currentStation.latitude, currentStation.longitude - 0.04]; // Leg 1: Harbor exit
-      const p2 = [currentStation.latitude - 0.03, currentStation.longitude - 0.10]; // Leg 2: 15m shoal clearance
-      const p3 = [bestTarget.latitude, bestTarget.longitude]; // Leg 3: Deepwater transit
-      const p4 = [bestTarget.latitude + 0.03, bestTarget.longitude - 0.03]; // Leg 4: Trawl sweep
-      const p5 = [bestTarget.latitude + 0.05, bestTarget.longitude];
-
-      const legs = [p0, p1, p2, p3, p4, p5];
-      L.polyline(legs, { color: '#0F766E', weight: 3.5, dashArray: '8, 6' }).addTo(routeLayer);
-      L.marker(p3).bindPopup(`<b>Recommended PFZ: ${bestTarget.city_name}</b><br>Score: ${(bestTarget.pfz?.score ?? 0).toFixed(0)}/100`).addTo(routeLayer);
-      map.fitBounds(L.latLngBounds(legs), { padding: [35, 35] });
-
-      let totalNm = 0;
-      for (let i = 0; i < legs.length - 1; i++) {
-        totalNm += haversineNm(legs[i][0], legs[i][1], legs[i+1][0], legs[i+1][1]);
-      }
-      const roundTripNm = totalNm * 1.85;
-      const fuelL = roundTripNm * 0.72 + 8.0; // 0.72 L/NM + 8L reserve
-      const costInr = fuelL * 88.5;
-
-      document.getElementById('routeTarget').textContent = bestTarget.city_name;
-      document.getElementById('routeDist').textContent = `${roundTripNm.toFixed(1)} NM`;
-      document.getElementById('routeFuel').textContent = `${fuelL.toFixed(1)} L`;
-      document.getElementById('routeCost').textContent = `₹${Math.round(costInr).toLocaleString('en-IN')}`;
-    }
-
-    async function triggerLiveSync() {
-      const btn = document.getElementById('syncBtn');
-      btn.textContent = 'Syncing Open-Meteo...';
-      btn.disabled = true;
-      try {
-        await fetch('/api/v1/pipeline/trigger', { method: 'POST' });
-        await new Promise(r => setTimeout(r, 2000));
-        await loadStations();
-      } catch (e) {
-        await loadStations();
-      } finally {
-        btn.textContent = i18n[lang].syncBtn;
-        btn.disabled = false;
-      }
-    }
-
-    function askPreset(q) {
-      document.getElementById('voiceQueryInput').value = q;
-      sendQuery();
-    }
-
-    async function sendQuery() {
-      const input = document.getElementById('voiceQueryInput');
-      const text = input.value.trim();
-      if (!text || !currentStation) return;
-
-      const box = document.getElementById('voiceAnswerBox');
-      const note = document.getElementById('voiceAudioNote');
-      const audioEl = document.getElementById('voiceAudio');
-      box.textContent = 'Querying live station state...';
-      note.textContent = '';
-      audioEl.style.display = 'none';
-
-      try {
-        const res = await fetch('/api/v1/voice/text-query', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            text,
-            location_id: currentStation.location_id,
-            include_audio: true,
-            language_hint: lang === 'kn' ? 'kn-IN' : null
-          })
-        });
+        const res = await fetch('/api/v1/voice/query', { method: 'POST', body: fd });
         const data = await res.json();
-        box.textContent = data.answer || JSON.stringify(data);
-        if (data.audio_url) {
-          audioEl.src = data.audio_url;
-          audioEl.style.display = 'block';
-          audioEl.play().catch(() => {});
-          note.textContent = 'Gnani Timbre TTS audio ready.';
-        } else if (data.audio_error) {
-          note.textContent = `Audio note: ${data.audio_error}`;
-        }
+        handleVoiceResult(data);
       } catch (e) {
-        box.textContent = 'Error querying assistant: ' + e.message;
+        document.getElementById('voiceAnswerText').textContent = 'Voice STT error or Gnani key not configured — please tap a question below or type your query.';
       }
-    }
-
-    window.onload = async () => {
-      initMap();
-      await checkHealth();
-      await loadStations();
-      // Auto-refresh once after 4s in case initial Open-Meteo sync just finished
-      setTimeout(loadStations, 4000);
+      document.getElementById('micPromptTitle').textContent = 'ಮಾತನಾಡಲು ಒತ್ತಿ';
     };
-  </script>
+    mediaRecorder.start();
+    btn.classList.add('recording');
+    document.getElementById('micPromptTitle').textContent = 'ಕೇಳುತ್ತಿದ್ದೇವೆ... ನಿಲ್ಲಿಸಲು ಒತ್ತಿ';
+  } catch (e) {
+    alert('Microphone blocked or unavailable in browser. Tap any question pill or type below!');
+  }
+}
+
+async function askVoiceText(preset) {
+  const inp = document.getElementById('voiceTextInput');
+  const text = (preset || inp.value).trim();
+  if (!text) return;
+  if (preset) inp.value = preset;
+  const card = document.getElementById('voiceAnswerCard');
+  card.style.display = 'block';
+  document.getElementById('voiceAnswerText').textContent = 'ದತ್ತಾಂಶ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...';
+  try {
+    const res = await fetch('/api/v1/voice/text-query', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, location_id: selectedId, include_audio: true, language_hint: lang === 'kn' ? 'kn-IN' : null })
+    });
+    const data = await res.json();
+    handleVoiceResult(data);
+  } catch (e) {
+    document.getElementById('voiceAnswerText').textContent = 'Error: ' + e.message;
+  }
+}
+
+function handleVoiceResult(data) {
+  document.getElementById('voiceAnswerText').textContent = data.answer || data.detail || JSON.stringify(data);
+  const pl = document.getElementById('voiceAudioPlayer');
+  const st = document.getElementById('voiceAudioStatus');
+  if (data.audio_url) {
+    pl.src = data.audio_url; pl.style.display = 'block'; pl.play().catch(()=>{});
+    st.textContent = '🔊 Gnani Timbre Kannada audio';
+  } else {
+    pl.style.display = 'none';
+    st.textContent = data.audio_error || 'Text-only grounded mode';
+  }
+}
+
+/* Modals & Local Persistence */
+function openPortModal() { renderPortSelector(); document.getElementById('modal-port').classList.add('open'); }
+function renderPortSelector() {
+  const body = document.getElementById('portListBody');
+  body.innerHTML = '';
+  stations.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'list-row';
+    div.style.cursor = 'pointer';
+    div.innerHTML = `<div><strong>${cityName(s)}</strong> <span style="font-size:0.72rem;color:var(--muted)">(${s.city_name})</span></div><i class="mdi ${s.location_id===selectedId?'mdi-check-circle':'mdi-chevron-right'}" style="color:var(--primary)"></i>`;
+    div.onclick = () => { selectedId = s.location_id; renderCurrentStation(); renderMapZones(); renderVoiceLocations(); closeModal('modal-port'); };
+    body.appendChild(div);
+  });
+}
+
+function openSosModal() {
+  const s = stations.find(x => x.location_id === selectedId);
+  const coord = s ? (PORT_COORDS[s.location_id] || [s.latitude, s.longitude]) : [13.6395, 74.7200];
+  document.getElementById('sosLat').textContent = `${coord[0].toFixed(5)}° N`;
+  document.getElementById('sosLon').textContent = `${coord[1].toFixed(5)}° E`;
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      document.getElementById('sosGpsLabel').textContent = '• ಲೈವ್ ಬ್ರೌಸರ್ GPS ಸ್ಥಾನ';
+      document.getElementById('sosLat').textContent = `${pos.coords.latitude.toFixed(5)}° N`;
+      document.getElementById('sosLon').textContent = `${pos.coords.longitude.toFixed(5)}° E`;
+    }, () => {});
+  }
+  document.getElementById('modal-sos').classList.add('open');
+}
+
+function openPortsModal() {
+  let c=0, m=0, r=0;
+  const sorted = [...stations].sort((a,b) => (b.risk?.score||0) - (a.risk?.score||0));
+  const list = document.getElementById('portsStatusList');
+  list.innerHTML = '';
+  sorted.forEach(s => {
+    const sc = s.risk?.score ?? 0;
+    if (sc >= 6) r++; else if (sc >= 3.5) m++; else c++;
+    const lbl = sc >= 6 ? 'ಅಪಾಯ' : sc >= 3.5 ? 'ಎಚ್ಚರಿಕೆ' : 'ಶಾಂತ';
+    const bg = sc >= 6 ? 'var(--danger-bg)' : sc >= 3.5 ? 'var(--caution-bg)' : 'var(--safe-bg)';
+    const col = sc >= 6 ? 'var(--danger)' : sc >= 3.5 ? '#B45309' : 'var(--safe-text)';
+    const row = document.createElement('div');
+    row.className = 'card';
+    row.style.padding = '12px'; row.style.marginBottom = '8px';
+    row.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong>${cityName(s)}</strong><span style="background:${bg};color:${col};padding:3px 9px;border-radius:999px;font-size:0.72rem;font-weight:800;">✓ ${lbl}</span></div><div style="font-size:0.8rem;color:var(--text-sec);margin-top:6px;">💨 ${Math.round(s.risk?.wind_speed||0)} km/h &nbsp; 🌊 ${(s.risk?.wave_height||0).toFixed(1)} m &nbsp; 🛡️ ${sc.toFixed(1)} / 10</div>`;
+    list.appendChild(row);
+  });
+  document.getElementById('cntCalm').textContent = c;
+  document.getElementById('cntMod').textContent = m;
+  document.getElementById('cntRisk').textContent = r;
+  document.getElementById('modal-ports').classList.add('open');
+}
+
+function getCatches() {
+  const raw = localStorage.getItem('mm_catches');
+  if (raw) return JSON.parse(raw);
+  const seed = [
+    { species: 'ಬಂಗುಡೆ (Mackerel)', kg: 340, rate: 160, date: '2026-11-26' },
+    { species: 'ಅಂಜಲ್ (Kingfish)', kg: 278, rate: 480, date: '2026-11-25' }
+  ];
+  localStorage.setItem('mm_catches', JSON.stringify(seed));
+  return seed;
+}
+function openCatchModal() { renderCatchHistory(); document.getElementById('modal-catch').classList.add('open'); }
+function renderCatchHistory() {
+  const logs = getCatches();
+  const totalKg = logs.reduce((s,x)=>s+Number(x.kg||0),0);
+  document.getElementById('statTrips').textContent = logs.length;
+  document.getElementById('statKg').textContent = totalKg;
+  const el = document.getElementById('catchHistoryList');
+  el.innerHTML = logs.map((l,i) => `<div class="list-row"><div><strong>${l.species}</strong><div style="font-size:0.72rem;color:var(--muted)">${l.date}</div></div><div style="text-align:right"><strong>${l.kg} kg</strong><div style="font-size:0.72rem;color:var(--primary)">₹${(l.kg*(l.rate||0)).toLocaleString('en-IN')}</div></div></div>`).join('');
+}
+function addCatchEntry() {
+  const sp = document.getElementById('catchSpecies').value;
+  const kg = Number(document.getElementById('catchKg').value);
+  const rate = Number(document.getElementById('catchRate').value || 0);
+  if (!kg) return;
+  const logs = getCatches();
+  logs.unshift({ species: sp, kg, rate, date: new Date().toISOString().slice(0,10) });
+  localStorage.setItem('mm_catches', JSON.stringify(logs));
+  document.getElementById('catchKg').value = '';
+  renderCatchHistory();
+}
+
+const DEFAULT_GEAR = [
+  { id:'lj', name:'ಲೈಫ್ ಜಾಕೆಟ್‌ಗಳು (Life Jackets)', req:true, ok:true },
+  { id:'vhf', name:'VHF ರೇಡಿಯೋ / ಮೊಬೈಲ್ ಬ್ಯಾಟರಿ (VHF & Powerbank)', req:true, ok:true },
+  { id:'gps', name:'ಜಿಪಿಎಸ್ / ದಿಕ್ಸೂಚಿ (GPS / Compass)', req:true, ok:true },
+  { id:'flare', name:'ತುರ್ತು ಸಂಕೇತ ದೀಪಗಳು (Distress Flares)', req:true, ok:false },
+  { id:'fuel', name:'ಹೆಚ್ಚುವರಿ ಡೀಸೆಲ್ & ಕುಡಿಯುವ ನೀರು (Extra Fuel & Water)', req:true, ok:true },
+  { id:'aid', name:'ಪ್ರಥಮ ಚಿಕಿತ್ಸಾ ಪೆಟ್ಟಿಗೆ (First Aid Kit)', req:false, ok:true },
+  { id:'anc', name:'ಲಂಗರು ಮತ್ತು ನೀರು ಹೊರಹಾಕುವ ಪಂಪ್ (Anchor & Bilge)', req:false, ok:false }
+];
+function getGear() {
+  const raw = localStorage.getItem('mm_gear');
+  return raw ? JSON.parse(raw) : DEFAULT_GEAR;
+}
+function openGearModal() { renderGear(); document.getElementById('modal-gear').classList.add('open'); }
+function renderGear() {
+  const items = getGear();
+  const okCnt = items.filter(x=>x.ok).length;
+  const pct = Math.round((okCnt/items.length)*100);
+  document.getElementById('gearReadyLabel').textContent = `${okCnt} / ${items.length} ಪರಿಶೀಲಿಸಲಾಗಿದೆ`;
+  document.getElementById('gearPct').textContent = `${pct}%`;
+  document.getElementById('gearBar').style.width = `${pct}%`;
+  document.getElementById('gearItemsList').innerHTML = items.map((it,idx) => `
+    <div class="list-row" style="cursor:pointer" onclick="toggleGear(${idx})">
+      <span>${it.name}</span>
+      <i class="mdi ${it.ok?'mdi-checkbox-marked':'mdi-checkbox-blank-outline'}" style="font-size:22px;color:${it.ok?'var(--primary)':'var(--muted)'}"></i>
+    </div>`).join('');
+}
+function toggleGear(i) {
+  const items = getGear();
+  items[i].ok = !items[i].ok;
+  localStorage.setItem('mm_gear', JSON.stringify(items));
+  renderGear();
+}
+
+function loadProfile() {
+  const raw = localStorage.getItem('mm_profile');
+  return raw ? JSON.parse(raw) : { name:'ಗಿರೀಶ', boat:'ಗಿರಿಸಾಗರ', reg:'KA-04-MM-1142', type:'ಸಾಂಪ್ರದಾಯಿಕ ದೋಣಿ (Canoe)' };
+}
+function applyProfileUI() {
+  const p = loadProfile();
+  document.getElementById('profDisplayName').textContent = p.name;
+  document.getElementById('profVesselName').textContent = p.boat;
+  document.getElementById('profRegNo').textContent = p.reg;
+  document.getElementById('profVesselType').textContent = p.type;
+  document.getElementById('profSub').textContent = `${p.boat} • ${document.getElementById('profHomePort').textContent}`;
+  updateHeroSky();
+  renderCatchHistory();
+}
+function openProfileEdit() {
+  const p = loadProfile();
+  document.getElementById('inName').value = p.name;
+  document.getElementById('inBoat').value = p.boat;
+  document.getElementById('inReg').value = p.reg;
+  document.getElementById('inType').value = p.type;
+  document.getElementById('modal-profile-edit').classList.add('open');
+}
+function saveProfileEdit() {
+  const p = {
+    name: document.getElementById('inName').value.trim() || 'ಗಿರೀಶ',
+    boat: document.getElementById('inBoat').value.trim() || 'ಗಿರಿಸಾಗರ',
+    reg: document.getElementById('inReg').value.trim() || 'KA-04-MM-1142',
+    type: document.getElementById('inType').value
+  };
+  localStorage.setItem('mm_profile', JSON.stringify(p));
+  applyProfileUI();
+  closeModal('modal-profile-edit');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+window.onload = async () => {
+  initLeaflet();
+  applyProfileUI();
+  setLang('kn');
+  await checkSystemHealth();
+  await refreshAllData();
+  setTimeout(refreshAllData, 4500);
+};
+</script>
 </body>
 </html>

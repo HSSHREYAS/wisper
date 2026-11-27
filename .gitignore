@@ -88,6 +88,7 @@ __pycache__/
 .env
 .env.local
 .env.*.local
+docker-compose.override.yml
 *credentials*.json
 *service-account*.json
 gee-*.json

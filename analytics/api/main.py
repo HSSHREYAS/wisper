@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from analytics.api.routes import get_engine, router as api_v1_router
 from analytics.persistence.database import create_tables
-from analytics.persistence.models import RiskResult, SamplingLocation
+from analytics.persistence.models import IncoisAdvisory, RiskResult, SamplingLocation
 from analytics.scheduler import start_scheduler, stop_scheduler
 from analytics.voice.routes import router as voice_router
 
@@ -63,6 +63,7 @@ def _bootstrap_database_and_live_data() -> None:
         engine = get_engine()
         create_tables(engine)
         needs_sync = False
+        needs_incois = False
         with Session(engine) as session:
             loc_count = session.scalar(select(func.count()).select_from(SamplingLocation)) or 0
             if loc_count == 0:
@@ -79,19 +80,31 @@ def _bootstrap_database_and_live_data() -> None:
                     )
                 session.commit()
                 needs_sync = True
+                needs_incois = True
             else:
                 risk_count = session.scalar(select(func.count()).select_from(RiskResult)) or 0
                 if risk_count == 0:
                     needs_sync = True
+                incois_count = session.scalar(select(func.count()).select_from(IncoisAdvisory)) or 0
+                if incois_count == 0:
+                    needs_incois = True
 
-        if needs_sync:
+        if needs_sync or needs_incois:
             def _bg_sync() -> None:
-                try:
-                    from analytics.live_open_meteo_pipeline import main as run_open_meteo
-                    logger.info("Running initial Open-Meteo marine telemetry & PFZ sync...")
-                    run_open_meteo()
-                except Exception as exc:
-                    logger.warning("Initial Open-Meteo sync skipped or failed: %s", exc)
+                if needs_sync:
+                    try:
+                        from analytics.live_open_meteo_pipeline import main as run_open_meteo
+                        logger.info("Running initial Open-Meteo marine telemetry & PFZ sync...")
+                        run_open_meteo()
+                    except Exception as exc:
+                        logger.warning("Initial Open-Meteo sync skipped or failed: %s", exc)
+                if needs_incois:
+                    try:
+                        from analytics.incois_scheduler import run_scrape_job
+                        logger.info("Running initial INCOIS advisory sync...")
+                        run_scrape_job()
+                    except Exception as exc:
+                        logger.warning("Initial INCOIS sync skipped or failed: %s", exc)
 
             threading.Thread(target=_bg_sync, daemon=True, name="initial-open-meteo-sync").start()
     except Exception as exc:
